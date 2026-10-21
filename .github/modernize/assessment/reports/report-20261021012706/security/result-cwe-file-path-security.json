@@ -1,0 +1,90 @@
+{
+  "input_name": "CWE - File & Path Security",
+  "analysis_method": "LLM",
+  "status": "success",
+  "result": {
+    "values": [
+      {
+        "id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+        "status": "FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 8,
+        "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+        "evidence": {
+          "files": [
+            "Controllers\\CoursesController.cs:130",
+            "Controllers\\CoursesController.cs:170-175",
+            "Models\\Course.cs:21-23"
+          ],
+          "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the POST body and passes it directly to Server.MapPath and File.Delete (170-175), rather than retrieving a trusted stored upload path. A caller with a valid anti-forgery token can submit a valid small image and TeachingMaterialImagePath=~/Web.config to delete application files writable by the application identity outside Uploads/TeachingMaterials. No controller or global authorization gate prevents anonymous callers from obtaining the form token. Impact is arbitrary application-file deletion within the identity permissions; MapPath does not imply access beyond the application root."
+        }
+      },
+      {
+        "id": "CWE-23",
+        "name": "Relative Path Traversal",
+        "status": "FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+        "evidence": {
+          "files": [
+            "Controllers\\CoursesController.cs:130",
+            "Controllers\\CoursesController.cs:170-175",
+            "Models\\Course.cs:21-23"
+          ],
+          "explanation": "The same CoursesController.Edit POST path (130, 170-175) accepts TeachingMaterialImagePath=~/Uploads/TeachingMaterials/../../Web.config. MapPath normalizes the dot segments to an application file outside the intended upload directory; File.Delete uses the result without a containment check. A valid image and form anti-forgery token are required, and the targeted file must be writable by the application identity."
+        }
+      },
+      {
+        "id": "CWE-36",
+        "name": "Absolute Path Traversal",
+        "status": "NOT_FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize absolute path sequences such as /abs/path that can resolve to a location that is outside of that directory.",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        }
+      },
+      {
+        "id": "CWE-434",
+        "name": "Unrestricted Upload of File with Dangerous Type",
+        "status": "NOT_FOUND",
+        "category": "File & Path Security",
+        "severity": "mandatory",
+        "storyPoint": 8,
+        "description": "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        }
+      },
+      {
+        "id": "CWE-611",
+        "name": "Improper Restriction of XML External Entity Reference",
+        "status": "NOT_FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product processes an XML document that can contain XML entities with URIs that resolve to documents outside of the intended sphere of control, causing the product to embed incorrect documents into its output.",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        }
+      }
+    ],
+    "finding": "Assessed 5 CWE rules in File & Path Security: 2 FOUND, 3 NOT_FOUND",
+    "evidence": [
+      "Whole-repository application-source and configuration assessment; excluded .github tooling, obj, .vs, bin, and generated code. Static analysis only; no live exploitation performed.",
+      "Upload filenames are generated from integer IDs and GUIDs with an image-extension allowlist; no confirmed dangerous-type execution/processing path was identified. MapPath rejects physical absolute paths, so CWE-36 is not asserted. XML message formatting is restricted to string; no confirmed external-entity resolver path was identified."
+    ],
+    "confidence": "high"
+  },
+  "execution_time_seconds": 0,
+  "timestamp": "2026-10-21T01:30:06.1109424Z"
+}
