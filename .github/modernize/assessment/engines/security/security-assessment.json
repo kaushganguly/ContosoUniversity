@@ -1,0 +1,76 @@
+{
+  "GeneratedAt": "2026-10-21T05:58:41.9457936Z",
+  "ProjectPath": ".",
+  "Summary": {
+    "TotalFindings": 4,
+    "CveCount": 1,
+    "CweCount": 3,
+    "BySeverity": {
+      "mandatory": 1,
+      "optional": 3,
+      "potential": 0
+    },
+    "ByCategory": {
+      "CVE": 1,
+      "Credentials & Secrets": 1,
+      "File & Path Security": 2
+    },
+    "TotalRulesAssessed": 59,
+    "RulesPassed": 56
+  },
+  "CveFindings": [
+    {
+      "Id": "CVE-2024-0056",
+      "Name": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass",
+      "Category": "CVE",
+      "Severity": "mandatory",
+      "StoryPoint": 1,
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient SQL Data Provider Security Feature Bypass.\n\nSeverity: HIGH.\n\nAffected dependency: Microsoft.Data.SqlClient 2.1.4 (declared in packages.config:14; referenced by the project at ContosoUniversity.csproj:134). This version is in the vulnerable range < 2.1.7.\n\nRecommended fix: Upgrade Microsoft.Data.SqlClient to 2.1.7 or later in the supported release line.",
+      "Files": [
+        "packages.config:14",
+        "ContosoUniversity.csproj:134"
+      ],
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient SQL Data Provider Security Feature Bypass.\n\nSeverity: HIGH.\n\nAffected dependency: Microsoft.Data.SqlClient 2.1.4 (declared in packages.config:14; referenced by the project at ContosoUniversity.csproj:134). This version is in the vulnerable range < 2.1.7.\n\nRecommended fix: Upgrade Microsoft.Data.SqlClient to 2.1.7 or later in the supported release line."
+    }
+  ],
+  "CweFindings": [
+    {
+      "Id": "CWE-732",
+      "Name": "Incorrect Permission Assignment for Critical Resource",
+      "Category": "Credentials & Secrets",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "Files": [
+        "Services/NotificationService.cs:23"
+      ],
+      "Explanation": "NotificationService creates the MSMQ queue and grants the Everyone principal MessageQueueAccessRights.FullControl. This allows unintended actors to read and modify the notification queue."
+    },
+    {
+      "Id": "CWE-22",
+      "Name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 8,
+      "Description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:130",
+        "Controllers/CoursesController.cs:172"
+      ],
+      "Explanation": "The Edit action binds TeachingMaterialImagePath from the request and later passes that value to Server.MapPath before deleting the resulting file. A caller can supply a path containing traversal segments to target a file outside the teaching-material directory."
+    },
+    {
+      "Id": "CWE-23",
+      "Name": "Relative Path Traversal",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:130",
+        "Controllers/CoursesController.cs:172"
+      ],
+      "Explanation": "The Edit action binds TeachingMaterialImagePath from the request and calls Server.MapPath on the supplied value before file deletion. Relative traversal segments are not rejected or constrained to the teaching-material directory."
+    }
+  ]
+}
