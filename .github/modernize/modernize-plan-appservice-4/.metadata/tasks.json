@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernize ContosoUniversity to .NET 10 LTS, Azure services, and Azure App Service.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10 LTS.",
+      "reason": "The requested LTS upgrade is required to modernize the legacy ASP.NET MVC application for Azure.",
+      "requirements": "Upgrade the application to .NET 10 LTS and a compatible web framework, converting the legacy project as needed. Preserve existing student, course, instructor, department, and notification workflows. Update project dependencies and configuration required by the new runtime.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setupBaseline-contosouniversity",
+      "description": "Capture a frozen baseline of the existing application workflows before modernization.",
+      "requirements": "Snapshot the project source and document baseline cases for the existing application workflows, including the real/mock strategy for external dependencies. Use mocked dependencies for the baseline."
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-localdb-to-azure-sql",
+      "description": "Migrate the application database from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is not an appropriate database service for the Azure-hosted application.",
+      "requirements": "Move the application's data access from SQL Server LocalDB to Azure SQL Database while preserving Entity Framework-based data operations and existing data behavior. Use managed identity for Azure SQL authentication.",
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-sql-database",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-msmq-to-servicebus",
+      "description": "Migrate the notification queue from MSMQ to Azure Service Bus.",
+      "reason": "The existing Windows MSMQ dependency must be replaced to support the Azure-hosted application.",
+      "requirements": "Replace MSMQ-backed notification messaging with Azure Service Bus while preserving asynchronous delivery and existing notification behavior. Use managed identity for Azure Service Bus authentication.",
+      "dependencies": [
+        "003-transform-localdb-to-azure-sql"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-servicebus",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "005-integrationTest-azure-migrations",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification.",
+      "requirements": "Verify the migrated application workflows and Azure SQL/Service Bus integrations using mocked dependencies; do not provision Azure test resources.",
+      "dependencies": [
+        "002-setupBaseline-contosouniversity",
+        "001-upgrade-dotnet-net10",
+        "003-transform-localdb-to-azure-sql",
+        "004-transform-msmq-to-servicebus"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan project dependencies for known CVEs and remediate all identified vulnerabilities.",
+      "reason": "The user requires all known dependency CVEs to be resolved before deployment.",
+      "requirements": "Scan all project dependencies for known CVEs and upgrade vulnerable dependencies to minimum patched versions. If a fix requires a major version upgrade, document the affected dependency, current and target versions, and breaking-change risk. Verify the project builds and tests pass after remediation.",
+      "dependencies": [
+        "001-upgrade-dotnet-net10",
+        "003-transform-localdb-to-azure-sql",
+        "004-transform-msmq-to-servicebus"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "007-deployment-azure-appservice",
+      "description": "Deploy the modernized ContosoUniversity application to Azure App Service.",
+      "reason": "The requested Azure migration targets Azure App Service.",
+      "requirements": "Deploy the .NET 10 application to an existing Azure App Service. Configure the application to use the migrated Azure SQL Database and Azure Service Bus, and verify the deployed application is healthy. Infrastructure provisioning is out of scope.",
+      "dependencies": [
+        "005-integrationTest-azure-migrations",
+        "006-security-cve-remediation"
+      ],
+      "skills": [
+        {
+          "name": "azcli-appservice-deploy",
+          "location": "builtin"
+        }
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Use an existing Azure App Service; provisioning is not requested.",
+      "deploymentTool": "bicep"
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-plan-appservice-4",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-21T05:03:34Z",
+    "version": "1.0"
+  }
+}
