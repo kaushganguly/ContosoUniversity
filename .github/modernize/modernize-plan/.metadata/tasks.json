@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for migrating ContosoUniversity to Azure.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10 LTS (net10.0). Addresses assessment issues: Binary incompatible for selected .NET version; NuGet package functionality is included with framework reference; System.Web.Optimization bundling and minification is not supported in .NET Core and should be replaced with actual html tags pointing to content files; Manual redirect conflicts with auto-generated version; Routes registration via RouteCollection is not supported in .NET Core and needs to be converted to the route mappings on the application object; NuGet package is incompatible; Project file needs to be converted to SDK-style; Project's target framework(s) needs to be changed; Convert application initialization code from Global.asax.cs to .NET Core and clean up Global.asax.cs; Convert System.Messaging to MSMQ in .NET Core; Legacy Configuration System; ASP.NET Framework (System.Web).",
+      "reason": "The requested LTS upgrade is required to modernize the legacy application and enable its Azure migration.",
+      "requirements": "Upgrade the application to .NET 10 LTS and the supported ASP.NET Core framework. Convert the legacy project to SDK style and migrate the ASP.NET MVC, System.Web, Global.asax, route registration, configuration, and view behavior needed to preserve current functionality. Address the .NET upgrade assessment findings, including binary incompatibilities, incompatible packages, unsupported bundling and minification, route registration, application initialization, and legacy configuration. Addresses assessment issues: Binary incompatible for selected .NET version; NuGet package functionality is included with framework reference; System.Web.Optimization bundling and minification is not supported in .NET Core and should be replaced with actual html tags pointing to content files; Manual redirect conflicts with auto-generated version; Routes registration via RouteCollection is not supported in .NET Core and needs to be converted to the route mappings on the application object; NuGet package is incompatible; Project file needs to be converted to SDK-style; Project's target framework(s) needs to be changed; Convert application initialization code from Global.asax.cs to .NET Core and clean up Global.asax.cs; Legacy Configuration System; ASP.NET Framework (System.Web).",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setupBaseline",
+      "description": "Capture the current application behavior as a frozen test baseline before migration.",
+      "reason": "The baseline provides a source-state reference for post-migration verification.",
+      "requirements": "Capture behavior from the ContosoUniversity project root before code changes. Record baseline test cases and test data; classify Azure service dependencies as mocked because no test environment was provided.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-servicebus",
+      "description": "Replace MSMQ notifications with Azure Service Bus. Addresses assessment issues: MSMQ usage is detected; MSMQ & Message Queuing; Convert System.Messaging to MSMQ in .NET Core.",
+      "reason": "MSMQ is a Windows-specific dependency that prevents the application from moving to the requested Azure hosting target.",
+      "requirements": "Migrate the existing notification workflows from MSMQ to Azure Service Bus, preserving reliable asynchronous notification behavior. Authenticate to Azure using managed identity. Addresses assessment issues: MSMQ usage is detected; MSMQ & Message Queuing; Convert System.Messaging to MSMQ in .NET Core.",
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-servicebus",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-managed-identity",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-localdb-to-azure-sql",
+      "description": "Move application data from SQL Server LocalDB to Azure SQL Database. Addresses assessment issues: SQL database connection detected; Connection strings without configuration builders detected; Windows authentication detected.",
+      "reason": "LocalDB and integrated Windows authentication are not suitable for the Azure-hosted application.",
+      "requirements": "Migrate the existing Entity Framework data access from SQL Server LocalDB to Azure SQL Database. Preserve schema, initialization, and application data behavior; use managed identity for database access and secure connection configuration. Addresses assessment issues: SQL database connection detected; Connection strings without configuration builders detected; Windows authentication detected.",
+      "dependencies": [
+        "003-transform-msmq-to-servicebus"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-sql-database",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-managed-identity",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-local-files-to-blob",
+      "description": "Move teaching-material file storage to Azure Blob Storage. Addresses assessment issue: Local or network IO operations detected.",
+      "reason": "The application's local file operations depend on a writable host filesystem and do not provide durable cloud storage.",
+      "requirements": "Migrate teaching-material upload, retrieval, and deletion behavior from local or network file I/O to Azure Blob Storage. Preserve user-visible behavior and authorize storage access with managed identity. Addresses assessment issue: Local or network IO operations detected.",
+      "dependencies": [
+        "004-transform-localdb-to-azure-sql"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-storage-blob",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-managed-identity",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "006-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification.",
+      "reason": "Verify that the migrated application behavior remains correct after its Azure services and runtime are updated.",
+      "requirements": "Build and run integration tests for the upgraded application and Azure SQL Database, Azure Service Bus, and Azure Blob Storage migrations. Use mocked Azure dependencies because no provisioned test environment was provided.",
+      "dependencies": [
+        "001-upgrade-dotnet-10",
+        "002-setupBaseline",
+        "003-transform-msmq-to-servicebus",
+        "004-transform-localdb-to-azure-sql",
+        "005-transform-local-files-to-blob"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "007-security-cve-remediation",
+      "description": "Scan all project dependencies and remediate known CVEs, including CVE-2024-0056 in Microsoft.Data.SqlClient 2.1.4. Addresses assessment issues: NuGet package contains security vulnerability; CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass.",
+      "reason": "Known vulnerable dependencies must be remediated before deployment.",
+      "requirements": "Use the builtin validate-cves-and-fix skill. Scan all direct and transitive project dependencies for known CVEs and remediate every finding to a supported patched version. Specifically resolve assessment finding CVE-2024-0056 for Microsoft.Data.SqlClient 2.1.4, which is in the affected range below 2.1.7. If a fix requires a major-version upgrade, document the affected dependency, current and upgraded versions, and breaking-change risk. Verify encrypted SQL connections and certificate validation, then verify the project builds and tests pass. Addresses assessment issue: NuGet package contains security vulnerability; CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass.",
+      "dependencies": [
+        "005-transform-local-files-to-blob"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "008-deployment-azure-container-apps",
+      "description": "Containerize and deploy ContosoUniversity to Azure Container Apps.",
+      "reason": "Azure Container Apps is the default deployment target for the requested Azure migration.",
+      "requirements": "Deploy the modernized application to an existing Azure Container Apps environment. Use managed identity for Azure service access. Provisioning new Azure infrastructure is outside this plan; the target resource group and environment must be supplied before deployment.",
+      "dependencies": [
+        "006-integrationTest",
+        "007-security-cve-remediation"
+      ],
+      "skills": [
+        {
+          "name": "azcli-containerapp-deploy",
+          "location": "builtin"
+        }
+      ],
+      "targetAzureService": "azurecontainerapp",
+      "resourceStatus": "Existing Azure Container Apps resources; environment not yet specified.",
+      "deploymentTool": "bicep"
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-plan",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-21T01:50:00Z",
+    "version": "1.0"
+  }
+}
