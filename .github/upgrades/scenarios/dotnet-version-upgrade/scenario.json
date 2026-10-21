@@ -1,0 +1,13 @@
+{
+  "scenarioId": "dotnet-version-upgrade",
+  "operationId": "bf19fd5c-851f-4bcf-b066-96f3a0c30e7b",
+  "description": "Upgrade .NET projects to newer .NET versions, including guidance on current release status, support lifecycle (LTS/STS), and recommended upgrade targets.",
+  "startTime": "2026-10-21T07:20:27.9025222Z",
+  "lastUpdateTime": "2026-10-21T07:37:58.0742989Z",
+  "properties": {
+    "taskStates": {
+      "01-contoso-university-to-net10": "Completed"
+    }
+  },
+  "folderPath": ""
+}

@@ -1,34 +1,53 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using MSMQ.Messaging;
 using ContosoUniversity.Models;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    /// <summary>
+    /// Sends/receives entity-change notifications via MSMQ (now backed by the MSMQ.Messaging NuGet
+    /// package instead of the Windows-only System.Messaging assembly - see
+    /// assessment.md / migrating-to-msmq-messaging skill for the migration rationale).
+    ///
+    /// MSMQ itself is still a Windows-only runtime dependency. This service is registered as a
+    /// DI Singleton (one queue connection for the app's lifetime, replacing the previous
+    /// per-controller-instantiation pattern) and defensively guards all queue access so that the
+    /// application can still start and serve requests on hosts where MSMQ is not installed/available
+    /// (e.g. Linux, or Windows hosts without the MSMQ feature) - notifications are simply dropped in
+    /// that case rather than crashing the app.
+    /// </summary>
+    public class NotificationService : IDisposable
     {
         private readonly string _queuePath;
         private readonly MessageQueue _queue;
 
-        public NotificationService()
+        public NotificationService(IOptions<MessageQueueOptions> options)
         {
-            // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
-            // Ensure the queue exists
-            if (!MessageQueue.Exists(_queuePath))
+            _queuePath = options?.Value?.QueuePath ?? @".\Private$\ContosoUniversityNotifications";
+
+            try
             {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
+                if (!MessageQueue.Exists(_queuePath))
+                {
+                    _queue = MessageQueue.Create(_queuePath);
+                    _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
+                }
+                else
+                {
+                    _queue = new MessageQueue(_queuePath);
+                }
+
+                _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
             }
-            else
+            catch (Exception ex)
             {
-                _queue = new MessageQueue(_queuePath);
+                // MSMQ is unavailable on this host (e.g. non-Windows, or MSMQ feature not installed).
+                // Leave _queue null; all public members below no-op gracefully in that case.
+                _queue = null;
+                System.Diagnostics.Debug.WriteLine($"MSMQ queue unavailable, notifications disabled: {ex.Message}");
             }
-            
-            // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
         }
 
         public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
@@ -38,6 +57,11 @@ namespace ContosoUniversity.Services
 
         public void SendNotification(string entityType, string entityId, string entityDisplayName, EntityOperation operation, string userName = null)
         {
+            if (_queue == null)
+            {
+                return;
+            }
+
             try
             {
                 var notification = new Notification
@@ -69,6 +93,11 @@ namespace ContosoUniversity.Services
 
         public Notification ReceiveNotification()
         {
+            if (_queue == null)
+            {
+                return null;
+            }
+
             try
             {
                 var message = _queue.Receive(TimeSpan.FromSeconds(1));
@@ -95,8 +124,8 @@ namespace ContosoUniversity.Services
 
         private string GenerateMessage(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
-            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName) 
-                ? $"{entityType} '{entityDisplayName}'" 
+            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName)
+                ? $"{entityType} '{entityDisplayName}'"
                 : $"{entityType} (ID: {entityId})";
 
             switch (operation)
