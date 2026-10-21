@@ -1,0 +1,36 @@
+{
+  "$schema": "tasks-schema.json",
+  "description": ".NET version upgrade plan from .NET Framework 4.8 to .NET 10.0 (LTS)",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-to-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10.0",
+      "reason": ".NET Framework 4.8 is the final version of .NET Framework and receives no further feature investment, cross-platform support, or modern tooling improvements. Upgrading to .NET 10.0 LTS provides long-term support, improved performance, container readiness, and full compatibility with modern Azure SDKs and tooling.",
+      "requirements": "Upgrade the ContosoUniversity project from .NET Framework 4.8 to .NET 10.0, including conversion to the SDK-style project format, target framework update, migration from ASP.NET MVC 5/System.Web to ASP.NET Core MVC equivalents, NuGet package updates for .NET 10 compatibility, and resolution of any resulting API or configuration incompatibilities.",
+      "environmentConfiguration": null,
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true",
+        "securityComplianceCheck": "true"
+      },
+      "status": "success",
+      "summary": "Upgraded ContosoUniversity from .NET Framework 4.8 (ASP.NET MVC 5) to .NET 10.0 (ASP.NET Core MVC): SDK-style csproj targeting net10.0, minimal-hosting Program.cs replacing Global.asax/App_Start, all 6 controllers migrated to Microsoft.AspNetCore.Mvc with DI, MSMQ via MSMQ.Messaging NuGet package, views updated to remove System.Web.Optimization bundling (CDN-based static assets moved to wwwroot/), NuGet packages upgraded for .NET 10 compatibility (EF Core 10.0.13, Newtonsoft.Json, pinned transitive deps to resolve security advisories). Build succeeds with 0 warnings/0 errors. Changes merged into main (commit 5ad19c8).",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "generateNewUnitTests": false,
+        "passUnitTests": "true",
+        "securityComplianceCheck": true
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "upgrade-to-lts",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-21T07:19:30.000Z",
+    "version": "1.0"
+  }
+}
