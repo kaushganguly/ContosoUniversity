@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks for modernizing ContosoUniversity to .NET 10 LTS and Azure.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-lts",
+      "description": "Upgrade ContosoUniversity to .NET 10 LTS.",
+      "reason": "The project currently targets .NET Framework 4.8 and the requested target is the latest LTS release.",
+      "requirements": "Move the ASP.NET MVC application to .NET 10 LTS and an SDK-style project. Address the assessment findings 'Binary incompatible for selected .NET version', 'System.Web.Optimization bundling and minification is not supported in .NET Core', 'Routes registration via RouteCollection is not supported in .NET Core', 'NuGet package is incompatible', 'Project file needs to be converted to SDK-style', 'Project's target framework(s) needs to be changed', 'Convert application initialization code from Global.asax.cs to .NET Core', 'Legacy Configuration System', and 'ASP.NET Framework (System.Web)'. Ensure the authentication configuration is compatible with the Linux deployment target while preserving required user access behavior.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setupBaseline",
+      "description": "Capture the current application behavior and freeze the integration-test baseline.",
+      "reason": "The integration tests need a pre-migration behavior specification.",
+      "requirements": "Snapshot the current application source at the project root (.) and document existing user-facing workflows and expected behavior before code changes. Freeze the integration-test real/mock decision table for Azure SQL Database, Azure Service Bus, and Azure Blob Storage; use mocked dependencies.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-localdb-to-azure-sql",
+      "description": "Migrate the application data layer from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB and Windows-integrated database access are not suitable for the Azure-hosted application.",
+      "requirements": "Replace the LocalDB dependency with Azure SQL Database, migrate the existing school data and schema, and use Managed Identity for database access. Addresses the assessment findings 'SQL database connection detected' and 'Connection strings without configuration builders detected'.",
+      "dependencies": [
+        "001-upgrade-dotnet-lts"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-sql-database",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-msmq-to-servicebus",
+      "description": "Migrate notification messaging from MSMQ to Azure Service Bus.",
+      "reason": "The application depends on MSMQ, a Windows-specific service that does not fit the Linux Azure target.",
+      "requirements": "Replace MSMQ notification publishing and consumption with Azure Service Bus and authenticate with Managed Identity. Preserve the existing notification workflow. Addresses the assessment finding 'MSMQ usage is detected'.",
+      "dependencies": [
+        "003-transform-localdb-to-azure-sql"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-servicebus",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-local-files-to-blob",
+      "description": "Migrate teaching-material file handling to Azure Blob Storage.",
+      "reason": "Local file operations are not a durable shared storage solution for the Azure-hosted application.",
+      "requirements": "Replace local teaching-material file storage and retrieval with Azure Blob Storage, preserving the existing upload and retrieval workflows, and authenticate with Managed Identity. Addresses the assessment finding 'Local or network IO operations detected'.",
+      "dependencies": [
+        "004-transform-msmq-to-servicebus"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-storage-blob",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan dependencies and remediate all known CVEs.",
+      "reason": "The assessment reports a vulnerable SQL client dependency, and the requested deployment requires resolving all security CVEs.",
+      "requirements": "Scan all project dependencies for known CVEs and remediate every identified vulnerability, including CVE-2024-0056 affecting Microsoft.Data.SqlClient. Upgrade vulnerable dependencies to minimum patched versions, document major-version changes and breaking-change risks, and verify the build and tests.",
+      "dependencies": [
+        "005-transform-local-files-to-blob"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "007-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verify the migrated data, notification, and file workflows together.",
+      "requirements": "Create and run integration tests for Azure SQL Database, Azure Service Bus, and Azure Blob Storage. Use mocked dependencies because no Azure test environment was specified.",
+      "dependencies": [
+        "002-setupBaseline",
+        "001-upgrade-dotnet-lts",
+        "003-transform-localdb-to-azure-sql",
+        "004-transform-msmq-to-servicebus",
+        "005-transform-local-files-to-blob"
+      ]
+    },
+    {
+      "type": "deployment",
+      "id": "008-deployment-appservice-linux",
+      "description": "Migrate and deploy ContosoUniversity to Azure App Service on Linux.",
+      "reason": "The requested Azure migration includes deploying the upgraded application to a managed web-hosting platform.",
+      "requirements": "Replace the assessment finding 'Windows authentication detected' with Microsoft Entra ID user authentication for the Linux target. Publish the .NET 10 application with dotnet publish and deploy the published output to Azure App Service on Linux. Use an existing Linux App Service plan and web app when one has not been named. Generate reusable Bicep modules for Azure SQL Database, Azure Service Bus, Azure Blob Storage, and the App Service deployment; validate the modules, but do not provision resources without an approved environment. Use Managed Identity for Azure service access. Do not build or push a container image.",
+      "dependencies": [
+        "006-security-cve-remediation",
+        "007-integrationTest"
+      ],
+      "skills": [
+        {
+          "name": "deploying-to-azure-app-service-linux",
+          "location": "project"
+        },
+        {
+          "name": "migration-microsoft-entra-id",
+          "location": "builtin"
+        }
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Use existing Linux App Service plan and web app; generate Bicep modules without live provisioning.",
+      "deploymentTool": "bicep"
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-plan-1",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-21T06:58:12Z",
+    "version": "1.0"
+  }
+}
