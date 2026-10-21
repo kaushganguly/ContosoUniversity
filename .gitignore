@@ -1,0 +1,14 @@
+## .NET build artifacts
+bin/
+obj/
+
+## Visual Studio / IDE artifacts
+.vs/
+.vscode/
+
+## User-specific files
+*.user
+*.suo
+
+## NuGet
+*.nupkg
