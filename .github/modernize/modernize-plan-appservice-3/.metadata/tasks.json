@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for ContosoUniversity.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-to-net10",
+      "description": "Upgrade ContosoUniversity to .NET 10 LTS while preserving its existing application behavior.",
+      "reason": "The application currently targets .NET Framework 4.8 and ASP.NET MVC 5.",
+      "requirements": "Move the application to .NET 10 LTS, including the framework and application changes necessary to support that runtime. Preserve existing university management behavior and ensure the project builds and its unit tests pass.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "000-setup-baseline",
+      "description": "Capture a baseline specification for application behavior before modernization.",
+      "requirements": "Capture the application behavior from the repository root before implementation changes. Use mocked external dependencies, including LocalDB and MSMQ, because no integration-test infrastructure was specified.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "002-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Mock-mode integration verification is the default when no infrastructure is provided.",
+      "requirements": "Run post-migration verification with mocked external dependencies; do not require provisioning Azure resources or external test infrastructure.",
+      "dependencies": [
+        "001-upgrade-dotnet-to-net10",
+        "000-setup-baseline"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "003-security-cve-remediation",
+      "description": "Scan dependencies and remediate all known CVEs before deployment.",
+      "reason": "The user explicitly requested resolution of all security CVEs.",
+      "requirements": "Scan direct and transitive project dependencies for known CVEs and upgrade vulnerable dependencies to patched versions. Address necessary breaking changes and verify the build and unit tests. Do not claim unresolved vulnerabilities are remediated.",
+      "dependencies": [
+        "001-upgrade-dotnet-to-net10",
+        "002-integrationTest"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "004-deployment-appservice",
+      "description": "Prepare and deploy ContosoUniversity to Azure App Service.",
+      "reason": "Azure App Service is the deployment target identified by the requested plan name.",
+      "requirements": "Deploy the modernized application to an identified Azure App Service. Confirm the target resource before deployment; this plan does not provision new infrastructure. Include containerization only if required by the confirmed deployment approach.",
+      "dependencies": [
+        "001-upgrade-dotnet-to-net10",
+        "003-security-cve-remediation",
+        "002-integrationTest"
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Target resource not provided; confirm an existing or separately provisioned App Service before deployment.",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "azcli-appservice-deploy",
+          "location": "builtin"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-plan-appservice-3",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-21T05:00:00Z",
+    "version": "1.0"
+  }
+}
