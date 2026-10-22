@@ -1,3 +1,3 @@
 - ✅ 01-sdk-style-conversion: Convert ContosoUniversity to SDK-style project format
-- ⬜ 02-dotnet10-aspnetcore-migration: Upgrade to net10.0 and migrate ASP.NET MVC to ASP.NET Core
+- ✅ 02-dotnet10-aspnetcore-migration: Upgrade to net10.0 and migrate ASP.NET MVC to ASP.NET Core
 - ⬜ 03-final-validation: Build, test, and document the upgrade

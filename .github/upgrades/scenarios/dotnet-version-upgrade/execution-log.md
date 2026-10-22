@@ -31,3 +31,31 @@ and are used throughout.
   succeeds with 0 errors on net48. No test projects exist in repo.
 - See tasks/01-sdk-style-conversion/progress-details.md for full detail.
 - Proceeding directly to Task 02 (Automatic mode, no pause).
+
+## Task 02: net10.0 + ASP.NET Core migration — COMPLETE
+- Rewrote ContosoUniversity.csproj for net10.0 / Microsoft.NET.Sdk.Web, minimal PackageReference set.
+- Replaced Global.asax/App_Start with Program.cs minimal hosting (DI, middleware pipeline, default route).
+- Migrated config: Web.config -> appsettings.json/appsettings.Development.json (options pattern for MSMQ queue path).
+- Migrated all 7 controllers (BaseController + 6) to ASP.NET Core MVC: DI constructors, IActionResult,
+  status-code helpers, async TryUpdateModelAsync, IFormFile/IWebHostEnvironment for uploads.
+- Migrated Views/Shared/_Layout.cshtml and 8 Create/Edit views off Web Optimization bundling to direct
+  <link>/<script> tags; rewrote Views/Shared/Error.cshtml to the ASP.NET Core ErrorViewModel pattern.
+  All other views required no changes (classic HtmlHelpers are Core-compatible).
+- Moved Content/ and Scripts/ to wwwroot/ preserving relative paths.
+- Migrated Services/NotificationService.cs from System.Messaging to MSMQ.Messaging 1.0.4 (API-compatible),
+  queue path now bound via IOptions<NotificationQueueOptions>.
+- Removed Global.asax(.cs), App_Start/*, Web.config, Views/Web.config, unused LoggingService.cs,
+  unused SchoolContextFactory.cs.
+- Fixed CS0579 duplicate AssemblyInfo errors (GenerateAssemblyInfo=false), CS0103 WebApplication
+  not found (ImplicitUsings=enable), CS0114 Unauthorized() warning (new keyword).
+- Resolved NU1902/NU1903/NU1904 vulnerability warnings (System.Drawing.Common 4.7.0,
+  System.Security.Cryptography.Pkcs 9.0.18, transitive via Microsoft.Data.SqlClient) by adding
+  explicit top-level PackageReference pins to 10.0.13 (patched versions).
+- Final build: 0 errors, 0 warnings (Debug, Release, and publish all clean). Confirmed all Razor
+  views compile (embedded Views_* generated types present in output assembly). Confirmed no
+  System.Web references remain anywhere in the codebase. Confirmed no vulnerable packages remain.
+- dotnet run smoke test: host starts and DI/middleware pipeline executes correctly; DB
+  initialization fails only due to LocalDB being unavailable on this Linux sandbox (same
+  requirement as the original .NET Framework app — not a migration regression).
+- No test projects exist in the repo; passUnitTests/generateNewUnitTests criteria trivially met.
+- See tasks/02-dotnet10-aspnetcore-migration/progress-details.md for full details.
