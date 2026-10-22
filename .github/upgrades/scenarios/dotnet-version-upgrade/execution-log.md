@@ -59,3 +59,18 @@ and are used throughout.
   requirement as the original .NET Framework app — not a migration regression).
 - No test projects exist in the repo; passUnitTests/generateNewUnitTests criteria trivially met.
 - See tasks/02-dotnet10-aspnetcore-migration/progress-details.md for full details.
+
+## Task 03: Final validation — COMPLETE
+- Clean solution build (Debug/Release/publish): 0 errors, 0 warnings.
+- No test projects exist in the repo (confirmed via discover_test_projects); passUnitTests/
+  generateNewUnitTests criteria trivially satisfied.
+- dotnet list package --vulnerable --include-transitive: no vulnerable packages.
+- dotnet list package --deprecated: no deprecated packages.
+- Confirmed no System.Web references remain anywhere in the codebase.
+- Documented deferred recommendations (nullable reference types, Antlr/WebGrease removal,
+  MSMQ/LocalDB Windows-only runtime dependencies preserved unchanged, client-asset NuGet
+  package removal) in tasks/03-final-validation/progress-details.md.
+- Documented workflow process notes: MCP task-tracking tool failure workaround, and the
+  transient Microsoft.WebApplication.targets stub (not part of repo, no longer needed post
+  SDK-style conversion).
+- Upgrade scenario dotnet-version-upgrade COMPLETE. Branch: upgrade/dotnet10.
