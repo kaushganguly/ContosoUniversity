@@ -1,0 +1,14 @@
+## .NET SDK-style build artifacts
+bin/
+obj/
+
+## Visual Studio
+.vs/
+
+## User-specific files
+*.user
+*.suo
+
+## Rider / VS Code
+.idea/
+*.swp
