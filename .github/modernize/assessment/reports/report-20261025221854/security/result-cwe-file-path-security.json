@@ -1,0 +1,90 @@
+{
+  "input_name": "CWE - File & Path Security",
+  "analysis_method": "LLM",
+  "status": "success",
+  "result": {
+    "values": [
+      {
+        "id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+        "status": "FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 8,
+        "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+        "evidence": {
+          "files": [
+            "Controllers\\CoursesController.cs:130",
+            "Controllers\\CoursesController.cs:170-175"
+          ],
+          "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+        }
+      },
+      {
+        "id": "CWE-23",
+        "name": "Relative Path Traversal",
+        "status": "FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+        "evidence": {
+          "files": [
+            "Controllers\\CoursesController.cs:130",
+            "Controllers\\CoursesController.cs:170-175"
+          ],
+          "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+        }
+      },
+      {
+        "id": "CWE-36",
+        "name": "Absolute Path Traversal",
+        "status": "FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize absolute path sequences such as /abs/path that can resolve to a location that is outside of that directory.",
+        "evidence": {
+          "files": [
+            "Controllers\\CoursesController.cs:130",
+            "Controllers\\CoursesController.cs:170-175"
+          ],
+          "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+        }
+      },
+      {
+        "id": "CWE-434",
+        "name": "Unrestricted Upload of File with Dangerous Type",
+        "status": "NOT_FOUND",
+        "category": "File & Path Security",
+        "severity": "mandatory",
+        "storyPoint": 8,
+        "description": "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        }
+      },
+      {
+        "id": "CWE-611",
+        "name": "Improper Restriction of XML External Entity Reference",
+        "status": "NOT_FOUND",
+        "category": "File & Path Security",
+        "severity": "optional",
+        "storyPoint": 5,
+        "description": "The product processes an XML document that can contain XML entities with URIs that resolve to documents outside of the intended sphere of control, causing the product to embed incorrect documents into its output.",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        }
+      }
+    ],
+    "evidence": [
+      "Scanned application controllers, models, data access, services, scripts, views and configuration; extension allowlist and generated upload filename examined; XML queue formatter uses string serialization."
+    ],
+    "finding": "Assessed 5 CWE rules in File & Path Security: 3 FOUND, 2 NOT_FOUND",
+    "confidence": "high"
+  },
+  "execution_time_seconds": 0,
+  "timestamp": "2026-10-25T22:22:01.1467394Z"
+}
