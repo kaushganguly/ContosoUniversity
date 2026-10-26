@@ -1,5 +1,6 @@
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using ContosoUniversity.Services;
 using ContosoUniversity.Models;
 using ContosoUniversity.Data;
@@ -8,12 +9,25 @@ namespace ContosoUniversity.Controllers
 {
     public abstract class BaseController : Controller
     {
-        protected SchoolContext db;
-        protected NotificationService notificationService = new NotificationService();
+        protected readonly SchoolContext db;
+        protected readonly NotificationService notificationService;
+        protected readonly IWebHostEnvironment HostEnvironment;
 
-        public BaseController()
+        protected BaseController(SchoolContext context, NotificationService notificationService, IWebHostEnvironment hostEnvironment)
         {
-            db = SchoolContextFactory.Create();
+            db = context;
+            this.notificationService = notificationService;
+            HostEnvironment = hostEnvironment;
+        }
+
+        /// <summary>
+        /// Resolves an application-relative virtual path (e.g. "~/Uploads/TeachingMaterials/")
+        /// to a physical path under wwwroot, replacing the former <c>Server.MapPath</c>.
+        /// </summary>
+        protected string MapPath(string virtualPath)
+        {
+            var relative = virtualPath.TrimStart('~').TrimStart('/', '\\');
+            return System.IO.Path.Combine(HostEnvironment.WebRootPath, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
         }
 
         protected void SendEntityNotification(string entityType, string entityId, EntityOperation operation)
@@ -40,7 +54,6 @@ namespace ContosoUniversity.Controllers
             if (disposing)
             {
                 db?.Dispose();
-                notificationService?.Dispose();
             }
             base.Dispose(disposing);
         }
