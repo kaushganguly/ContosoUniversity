@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for modernize-contoso-plan.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10.",
+      "reason": "The user explicitly requested a .NET 10 upgrade.",
+      "requirements": "Migrate the ASP.NET MVC 5 application and project to a .NET 10-compatible application and project format while preserving existing application behavior. Address compatibility issues required by this runtime upgrade.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "infrastructure",
+      "id": "002-infrastructure-bicep",
+      "description": "Generate and provision the Azure landing zone for Linux App Service using Bicep.",
+      "reason": "The user requested an Azure landing zone provisioned as Bicep.",
+      "requirements": "Generate Bicep for the Azure App Service Linux hosting foundation required by this application and provision it after subscription and region are supplied. Do not add unrequested database or messaging services.",
+      "iacType": "bicep",
+      "provision": true,
+      "skills": [
+        {
+          "name": "infrastructure-bicep-generation",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "type": "setupBaseline",
+      "id": "003-setupBaseline",
+      "description": "Capture the current application baseline before modernization.",
+      "reason": "A baseline is required for post-migration verification.",
+      "requirements": "Snapshot the current ContosoUniversity application state and record the verification cases and real/mock strategy for external dependencies before code changes.",
+      "dependencies": []
+    },
+    {
+      "type": "security",
+      "id": "004-security-remediation",
+      "description": "Scan for security findings and remediate applicable vulnerabilities.",
+      "reason": "The user explicitly requested remediation of security findings.",
+      "requirements": "Review the modernized application's dependencies and available security findings, remediate applicable vulnerabilities to patched versions, document any unresolved findings and major-version risks, and verify the build and tests.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ]
+    },
+    {
+      "type": "deployment",
+      "id": "005-deployment-appservice-linux",
+      "description": "Deploy ContosoUniversity to the provisioned Azure App Service on Linux.",
+      "reason": "The user explicitly requested deployment to Azure App Service on Linux.",
+      "requirements": "Deploy the .NET 10 application to the provisioned Linux App Service. Resolve the LocalDB and MSMQ compatibility questions before a production deployment; do not assume an unrequested replacement service.",
+      "targetAzureService": "appservice",
+      "resourceStatus": "Provisioned by the Bicep infrastructure task",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "deploy-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ],
+      "dependencies": [
+        "001-upgrade-dotnet-net10",
+        "002-infrastructure-bicep",
+        "004-security-remediation"
+      ]
+    },
+    {
+      "type": "integrationTest",
+      "id": "006-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification.",
+      "reason": "Integration testing is included using the questionnaire's inferred default for provisioned infrastructure.",
+      "requirements": "Run post-deployment verification against the provisioned Linux App Service using the baseline specification. Exercise the deployed application and report results; do not claim verification of database or messaging integrations until their destinations are resolved.",
+      "dependencies": [
+        "001-upgrade-dotnet-net10",
+        "002-infrastructure-bicep",
+        "003-setupBaseline",
+        "004-security-remediation",
+        "005-deployment-appservice-linux"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-26T03:33:47Z",
+    "version": "1.0"
+  }
+}
