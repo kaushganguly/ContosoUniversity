@@ -1,0 +1,1575 @@
+{
+  "version": "1.0.0",
+  "producer": ".NET AppCAT CLI",
+  "metadata": {
+    "analysisStartTime": "2026-10-25T22:18:54.6065901Z",
+    "analysisEndTime": "2026-10-25T22:18:57.9417223Z",
+    "privacyMode": "Restricted",
+    "privacyModeHelpUrl": "https://go.microsoft.com/fwlink/?linkid=2271074",
+    "targetIds": [
+      "AppService.Windows",
+      "AppService.Linux",
+      "AKS.Linux",
+      "AKS.Windows",
+      "ACA",
+      "AppServiceContainer.Linux",
+      "AppServiceContainer.Windows",
+      "AppServiceManagedInstance.Windows"
+    ],
+    "targetDisplayNames": [
+      "Azure App Service",
+      "Azure Kubernetes Service",
+      "Azure Container Apps",
+      "Azure App Service Container",
+      "Azure App Service Managed Instance"
+    ],
+    "os": [
+      "windows",
+      "linux"
+    ]
+  },
+  "summary": {
+    "totalProjects": 1,
+    "totalIssues": 6,
+    "totalIncidents": 25,
+    "totalEffort": 75,
+    "charts": {
+      "severity": {
+        "mandatory": 13,
+        "optional": 3,
+        "potential": 9,
+        "information": 0
+      },
+      "category": {
+        "Scale": 1,
+        "Database": 1,
+        "Identity": 1,
+        "Security": 2,
+        "Local": 8,
+        "Queue": 12
+      }
+    }
+  },
+  "projects": [
+    {
+      "path": "ContosoUniversity.csproj",
+      "issues": 6,
+      "storyPoints": 75,
+      "properties": {
+        "appName": "ContosoUniversity",
+        "frameworks": [
+          ".NETFramework,Version=v4.8"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ]
+      },
+      "incidents": [
+        {
+          "ruleId": "Scale.0001",
+          "incidentId": "ccbc9787-7cc8-4419-bc00-e84224d43806",
+          "location": "ContosoUniversity.csproj",
+          "locationKind": "File",
+          "targets": {
+            "AppService.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "optional",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Database.0002",
+          "incidentId": "5b6243de-6e1c-4225-a18f-0a9463254599",
+          "location": "Web.config",
+          "locationKind": "File",
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Identity.0002",
+          "incidentId": "5e5d5bb9-dc3f-4d11-b883-56381d1342dd",
+          "location": "Web.config",
+          "locationKind": "File",
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Security.0002",
+          "incidentId": "b1a966d7-2338-4e76-836e-a094e78d6480",
+          "location": "Web.config",
+          "locationKind": "File",
+          "targets": {
+            "AppService.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "optional",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Security.0002",
+          "incidentId": "382fba55-7989-4d46-8f59-d062d22ebffe",
+          "location": "Web.config",
+          "locationKind": "File",
+          "targets": {
+            "AppService.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "optional",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "optional",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "1137fc90-3785-4a26-8ae5-8b8ed12808c4",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 161,
+          "column": 28,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "2790b4d7-ee75-4fb0-a20b-6eea628b8cba",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 78,
+          "column": 28,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "b26bf048-08c6-4e90-bef6-877aa6d91fff",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 159,
+          "column": 29,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "44d48e0c-234c-47de-a5ff-952449524947",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 76,
+          "column": 29,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "0a8da010-64bc-4c78-ad67-867d17c9c594",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 229,
+          "column": 30,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "ff30e6a6-149b-47a1-844f-2e34ea68e66b",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 172,
+          "column": 42,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "a19d2daa-1715-499e-9685-3e37658a8a0b",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 233,
+          "column": 34,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Local.0003",
+          "incidentId": "2b66fc25-8473-49c0-afae-f78671a3d9e2",
+          "location": "Controllers\\CoursesController.cs",
+          "locationKind": "File",
+          "line": 174,
+          "column": 42,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "588f3c2b-0169-4aeb-9867-a357023ec8bc",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 21,
+          "column": 25,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "bb56140c-73ec-4b58-b69a-009615aa4a14",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 26,
+          "column": 29,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "160e956f-c00c-4fab-af31-e5f177aa5876",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 30,
+          "column": 35,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "49497c7d-4744-490d-9ba5-4865aa8003ac",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 22,
+          "column": 50,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "63efdd8a-0754-403b-9db4-d056bc64fe73",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 19,
+          "column": 17,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "67f9cfd4-3b85-44ac-b1e5-f2cd540cb140",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 11,
+          "column": 25,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "31d04b34-0f64-41c7-83ff-fc2dd2c3bd17",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 77,
+          "column": 19,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "e49b6c72-e490-4581-9ecb-54d8accc2969",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 77,
+          "column": 79,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "1e27a438-e4b0-4a45-bca5-758ea5eb07fb",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 73,
+          "column": 16,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "602340ad-0dd2-4aaa-8ef8-8c17a7b7018b",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 54,
+          "column": 16,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "62616788-48ca-4257-b80d-e20cc246a10f",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 54,
+          "column": 34,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        },
+        {
+          "ruleId": "Queue.0003",
+          "incidentId": "81611de5-7c7b-4423-86c7-3f703449c91e",
+          "location": "Services\\NotificationService.cs",
+          "locationKind": "File",
+          "line": 57,
+          "column": 31,
+          "targets": {
+            "AppService.Windows": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppService.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AKS.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "ACA": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Linux": {
+              "severity": "mandatory",
+              "effort": 3
+            },
+            "AppServiceContainer.Windows": {
+              "severity": "potential",
+              "effort": 3
+            },
+            "AppServiceManagedInstance.Windows": {
+              "severity": "potential",
+              "effort": 3
+            }
+          },
+          "labels": []
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "Scale.0001": {
+      "id": "Scale.0001",
+      "description": "Static content detected.\n\nYour current approach of serving static content directly might lead to increased costs, performance issues, maintenance challenges (requiring application redeployment for content changes), and security risks.\n\nConsider moving static content to Azure Blob Storage and adding Azure CDN.",
+      "title": "Static content detected",
+      "severity": "optional",
+      "effort": 3,
+      "links": [
+        {
+          "title": "Azure Blob Storage",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2250574"
+        },
+        {
+          "title": "Azure CDN",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2250392"
+        }
+      ],
+      "labels": []
+    },
+    "Database.0002": {
+      "id": "Database.0002",
+      "description": "SQL database connection detected.\n\nEnsure the database is available/reachable on Azure.\n\nIf it is not, there are multiple ways you can move your data to Azure:\n    1. Migrate to Azure SQL Database.\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don\u2019t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
+      "title": "SQL database connection detected",
+      "severity": "potential",
+      "effort": 3,
+      "links": [
+        {
+          "title": "Migrate SQL Server database to Azure",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2251731"
+        },
+        {
+          "title": "Azure SQL Managed Instance",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2251613"
+        },
+        {
+          "title": "Azure Migrate",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2252410"
+        }
+      ],
+      "labels": []
+    },
+    "Identity.0002": {
+      "id": "Identity.0002",
+      "description": "Your app is using windows authentication which is not supported on Azure App Service, Azure Container Apps and Azure Kubernetes Service.\n\nAzure App Service provides built-in authentication and authorization capabilities, so you can sign in users and access data by writing minimal or no code in your web app.\n\nFollow the link below for more information.\"",
+      "title": "Windows authentication detected",
+      "severity": "mandatory",
+      "effort": 3,
+      "links": [
+        {
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2242883"
+        }
+      ],
+      "labels": []
+    },
+    "Security.0002": {
+      "id": "Security.0002",
+      "description": "Connection strings without configuration builders detected.  \n\n Keeping connection strings directly in the app is not the best practice and might introduce security risks, increased maintenance, scalability challenges or compliance standards (such as PCI DSS, GDPR, etc.). \n\n Instead, it is recommended to use configuration builders to get secrets from secure sources in Azure environment.",
+      "title": "Connection strings without configuration builders detected",
+      "severity": "optional",
+      "effort": 3,
+      "links": [
+        {
+          "title": "Configuration builders",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2250915"
+        },
+        {
+          "title": "Storing application secrets",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2250916"
+        },
+        {
+          "title": "Centralized app configuration and security",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2250733"
+        }
+      ],
+      "labels": []
+    },
+    "Local.0003": {
+      "id": "Local.0003",
+      "description": "Your application has local or network IO operations.\n\nIf you are targeting Managed Instance on Azure App Service, move persistent I/O to storage mounts (Azure Files/UNC). Keep local writes to temp only; connect to external dependencies via private endpoints/VNet to reduce latency.\n\nIO operations outside of the application folder might not be available on Azure App Service. Review and ensure IO APIs are attempting to access paths that will be available when your app is running on App Service sandbox. If you choose the containerized hosting option, your scenario still might be broken or have scalability issues.\n\nPossible solutions:\n    1. Files that the application needs can be deployed with the application or put in Azure Storage. You can use Azure Storage File Shares as a drop-in replacement for on-premises file share.\n    2. Other services that the application depends on might need to be migrated to Azure, this way you will get the benefit of lower latency in the cloud.\n    3. If your application needs to depend on services that run on-premise, you can connect your Azure and local networks with ExpressRoute, Hybrid Connections, or VPN solutions.",
+      "title": "Local or network IO operations detected",
+      "severity": "potential",
+      "effort": 3,
+      "links": [
+        {
+          "title": "[Managed Instance] Storage mounts",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2346952"
+        },
+        {
+          "title": "Azure file share",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2242591"
+        },
+        {
+          "title": "ExpressRoute",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2250577"
+        },
+        {
+          "title": "Hybrid Connections",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2242588"
+        },
+        {
+          "title": "Connect an on-prem network",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2242591"
+        },
+        {
+          "title": "Design to scale out",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2251007"
+        }
+      ],
+      "labels": []
+    },
+    "Queue.0003": {
+      "id": "Queue.0003",
+      "description": "Managed Instance on App Service can install MSMQ client features via install scripts, but for queueing use Azure Service Bus/Queue Storage. If you require an MSMQ server, deploy on Azure VM and connect privately.\n\nYou are using MSMQ that is not currently supported in Azure App and containerized app. You can use Azure Queue Storage or Service Bus queues instead of MSMQ. Another option is to run MSMQ in Azure Virtual Machines.",
+      "title": "MSMQ usage is detected",
+      "severity": "mandatory",
+      "effort": 3,
+      "links": [
+        {
+          "title": "[Managed Instance] Install scripts",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2347059"
+        },
+        {
+          "title": "Azure Queue Storage",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2242589"
+        },
+        {
+          "title": "Service Bus queues",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2243266"
+        },
+        {
+          "title": "Comparison of Azure Queue Storage and Service Bus queue",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2249263"
+        },
+        {
+          "title": "Running MSMQ in Azure VM",
+          "url": "https://go.microsoft.com/fwlink/?LinkID=2249370"
+        }
+      ],
+      "labels": []
+    }
+  },
+  "security": [
+    {
+      "id": "CVE-2020-11022",
+      "title": "Potential XSS vulnerability in jQuery",
+      "category": "CVE",
+      "severity": "optional",
+      "description": "[CVE-2020-11022](https://github.com/advisories/GHSA-gxr4-xjj5-5px2): Potential XSS vulnerability in jQuery\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery@3.4.1 (Scripts\\jquery-3.4.1.js:2); affected range >= 1.12.0, < 3.5.0; first patched version 3.5.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2020-11022](https://github.com/advisories/GHSA-gxr4-xjj5-5px2): Potential XSS vulnerability in jQuery\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery@3.4.1 (Scripts\\jquery-3.4.1.js:2); affected range >= 1.12.0, < 3.5.0; first patched version 3.5.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\jquery-3.4.1.js:2"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2020-11023",
+      "title": "Potential XSS vulnerability in jQuery",
+      "category": "CVE",
+      "severity": "optional",
+      "description": "[CVE-2020-11023](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6): Potential XSS vulnerability in jQuery\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery@3.4.1 (Scripts\\jquery-3.4.1.js:2); affected range >= 1.0.3, < 3.5.0; first patched version 3.5.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2020-11023](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6): Potential XSS vulnerability in jQuery\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery@3.4.1 (Scripts\\jquery-3.4.1.js:2); affected range >= 1.0.3, < 3.5.0; first patched version 3.5.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\jquery-3.4.1.js:2"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2021-21252",
+      "title": "Regular Expression Denial of Service in jquery-validation",
+      "category": "CVE",
+      "severity": "mandatory",
+      "description": "[CVE-2021-21252](https://github.com/advisories/GHSA-jxwx-85vp-gvwm): Regular Expression Denial of Service in jquery-validation\n\nSeverity: HIGH\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.19.3; first patched version 1.19.3\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2021-21252](https://github.com/advisories/GHSA-jxwx-85vp-gvwm): Regular Expression Denial of Service in jquery-validation\n\nSeverity: HIGH\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.19.3; first patched version 1.19.3\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\jquery.validate.js:2"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2022-31147",
+      "title": "jquery-validation Regular Expression Denial of Service due to arbitrary input to url2 method",
+      "category": "CVE",
+      "severity": "mandatory",
+      "description": "[CVE-2022-31147](https://github.com/advisories/GHSA-ffmh-x56j-9rc3): jquery-validation Regular Expression Denial of Service due to arbitrary input to url2 method\n\nSeverity: HIGH\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.19.5; first patched version 1.19.5\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2022-31147](https://github.com/advisories/GHSA-ffmh-x56j-9rc3): jquery-validation Regular Expression Denial of Service due to arbitrary input to url2 method\n\nSeverity: HIGH\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.19.5; first patched version 1.19.5\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\jquery.validate.js:2"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2024-0056",
+      "title": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass ",
+      "category": "CVE",
+      "severity": "mandatory",
+      "description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient@2.1.4 (packages.config:14); affected range < 2.1.7; first patched version 2.1.7\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient@2.1.4 (packages.config:14); affected range < 2.1.7; first patched version 2.1.7\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "packages.config:14"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2024-6485",
+      "title": "Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes",
+      "category": "CVE",
+      "severity": "optional",
+      "description": "[CVE-2024-6485](https://github.com/advisories/GHSA-vxmc-5x29-h64v): Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - bootstrap@3.4.1 (Scripts\\bootstrap.js:1); affected range >= 1.4.0, <= 3.4.1; first patched version not supplied; upgrade/remove affected component\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2024-6485](https://github.com/advisories/GHSA-vxmc-5x29-h64v): Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - bootstrap@3.4.1 (Scripts\\bootstrap.js:1); affected range >= 1.4.0, <= 3.4.1; first patched version not supplied; upgrade/remove affected component\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\bootstrap.js:1"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2025-1647",
+      "title": "Bootstrap Vulnerable to Cross-Site Scripting in its Popover and Tooltip Components",
+      "category": "CVE",
+      "severity": "optional",
+      "description": "[CVE-2025-1647](https://github.com/advisories/GHSA-q58r-hwc8-rm9j): Bootstrap Vulnerable to Cross-Site Scripting in its Popover and Tooltip Components\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - bootstrap@3.4.1 (Scripts\\bootstrap.js:1); affected range = 3.4.1; first patched version not supplied; upgrade/remove affected component\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2025-1647](https://github.com/advisories/GHSA-q58r-hwc8-rm9j): Bootstrap Vulnerable to Cross-Site Scripting in its Popover and Tooltip Components\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - bootstrap@3.4.1 (Scripts\\bootstrap.js:1); affected range = 3.4.1; first patched version not supplied; upgrade/remove affected component\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\bootstrap.js:1"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CVE-2025-3573",
+      "title": "jquery-validation vulnerable to Cross-site Scripting",
+      "category": "CVE",
+      "severity": "optional",
+      "description": "[CVE-2025-3573](https://github.com/advisories/GHSA-rrj2-ph5q-jxw2): jquery-validation vulnerable to Cross-site Scripting\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.20.0; first patched version 1.20.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+      "evidence": {
+        "explanation": "[CVE-2025-3573](https://github.com/advisories/GHSA-rrj2-ph5q-jxw2): jquery-validation vulnerable to Cross-site Scripting\n\nSeverity: MEDIUM\n\nAffected dependencies:\n  - jquery-validation@1.17.0 (Scripts\\jquery.validate.js:2); affected range < 1.20.0; first patched version 1.20.0\n\nRecommended fix: upgrade each affected dependency to a patched version outside the advisory range. Bundled script versions are taken from actual source headers, not the newer packages.config declarations. NuGet CLI failed because Microsoft.WebApplication.targets is missing; packages.config was used, so unlisted transitive dependencies could not be verified.\n\nAssessment limitations: GitHub CLI authentication was unavailable; GitHub advisory REST requests succeeded unauthenticated, with no failed batches observed. Findings establish vulnerable installed versions, not proof that each vulnerable library feature is exercised. The failed NuGet CLI inventory prevents assurance of complete transitive/runtime dependency coverage; NOT_FOUND or absent advisories must not be interpreted as an all-clear.",
+        "files": [
+          "Scripts\\jquery.validate.js:2"
+        ]
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CWE-606",
+      "title": "Unchecked Input for Loop Condition",
+      "category": "Code Quality",
+      "severity": "potential",
+      "description": "The product does not properly check inputs that are used for loop conditions, potentially leading to a denial of service or other consequences because of excessive looping.",
+      "evidence": {
+        "explanation": "NotificationSystem.limitNotifications loops while the DOM contains more than five notifications (lines 115-120). closeNotification schedules removal with setTimeout (lines 107-111), so no element is removed synchronously. Re-querying returns the same count and the while loop never exits, preventing the timeout callbacks from executing and freezing the browser. GetNotifications returns up to ten queue-controlled notifications, so six pending messages trigger the fault during forEach display.",
+        "files": [
+          "Scripts\\notifications.js:103-120",
+          "Controllers\\NotificationsController.cs:20-27"
+        ]
+      },
+      "storyPoint": 3
+    },
+    {
+      "id": "CWE-772",
+      "title": "Missing Release of Resource after Effective Lifetime",
+      "category": "Code Quality",
+      "severity": "potential",
+      "description": "The product does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+      "evidence": {
+        "explanation": "NotificationService.SendNotification constructs System.Messaging.Message at line 55 and sends it at line 61 without disposing it. ReceiveNotification similarly receives a disposable Message at line 74 and returns deserialized content at line 76 without disposing the Message. Only the MessageQueue is disposed by NotificationService.Dispose; per-message unmanaged resources are left until nondeterministic finalization under repeated notification traffic.",
+        "files": [
+          "Services\\NotificationService.cs:55-61",
+          "Services\\NotificationService.cs:74-76"
+        ]
+      },
+      "storyPoint": 3
+    },
+    {
+      "id": "CWE-835",
+      "title": "Loop with Unreachable Exit Condition ('Infinite Loop')",
+      "category": "Code Quality",
+      "severity": "potential",
+      "description": "The product contains an iteration or loop with an exit condition that cannot be reached, i.e., an infinite loop.",
+      "evidence": {
+        "explanation": "NotificationSystem.limitNotifications loops while the DOM contains more than five notifications (lines 115-120). closeNotification schedules removal with setTimeout (lines 107-111), so no element is removed synchronously. Re-querying returns the same count and the while loop never exits, preventing the timeout callbacks from executing and freezing the browser. GetNotifications returns up to ten queue-controlled notifications, so six pending messages trigger the fault during forEach display.",
+        "files": [
+          "Scripts\\notifications.js:103-120",
+          "Controllers\\NotificationsController.cs:20-27"
+        ]
+      },
+      "storyPoint": 3
+    },
+    {
+      "id": "CWE-662",
+      "title": "Improper Synchronization",
+      "category": "Concurrency & Synchronization",
+      "severity": "potential",
+      "description": "The product utilizes multiple threads or processes to allow temporary access to a shared resource that can only be exclusive to one process at a time, but it does not properly synchronize these actions, which might cause simultaneous accesses of this resource by multiple threads or processes.",
+      "evidence": {
+        "explanation": "Every BaseController instance constructs NotificationService. The service separately checks MessageQueue.Exists at line 20 and calls MessageQueue.Create at line 22 for the same configured private queue, without synchronization or handling the already-created race. Two concurrent first requests can both observe a missing queue; one creates it and the other receives a queue-already-exists exception during controller field initialization. Constructor failure is outside the action-level exception handlers and fails that request. This is a first-use queue initialization availability race, not a claim that MSMQ Send/Receive is inherently unsynchronized.",
+        "files": [
+          "Services\\NotificationService.cs:19-27",
+          "Controllers\\BaseController.cs:12"
+        ]
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-820",
+      "title": "Missing Synchronization",
+      "category": "Concurrency & Synchronization",
+      "severity": "potential",
+      "description": "The product utilizes a shared resource in a concurrent manner but does not attempt to synchronize access to the resource.",
+      "evidence": {
+        "explanation": "Every BaseController instance constructs NotificationService. The service separately checks MessageQueue.Exists at line 20 and calls MessageQueue.Create at line 22 for the same configured private queue, without synchronization or handling the already-created race. Two concurrent first requests can both observe a missing queue; one creates it and the other receives a queue-already-exists exception during controller field initialization. Constructor failure is outside the action-level exception handlers and fails that request. This is a first-use queue initialization availability race, not a claim that MSMQ Send/Receive is inherently unsynchronized.",
+        "files": [
+          "Services\\NotificationService.cs:19-27",
+          "Controllers\\BaseController.cs:12"
+        ]
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-732",
+      "title": "Incorrect Permission Assignment for Critical Resource",
+      "category": "Credentials & Secrets",
+      "severity": "optional",
+      "description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "evidence": {
+        "files": [
+          "Services\\NotificationService.cs:20-23"
+        ],
+        "explanation": "NotificationService constructor creates the private MSMQ queue and grants Everyone MessageQueueAccessRights.FullControl at line 23. Any local principal with MSMQ access is permitted to inject, consume or delete notifications and alter queue permissions. This is a critical integrity boundary because queue fields are returned to web clients and rendered as HTML."
+      },
+      "storyPoint": 5
+    },
+    {
+      "id": "CWE-778",
+      "title": "Insufficient Logging",
+      "category": "Credentials & Secrets",
+      "severity": "potential",
+      "description": "When a security-critical event occurs, the product either does not record the event or omits important details about the event when logging it.",
+      "evidence": {
+        "files": [
+          "Controllers\\CoursesController.cs:227-240",
+          "Controllers\\BaseController.cs:28-34",
+          "Services\\NotificationService.cs:63-66"
+        ],
+        "explanation": "CoursesController.DeleteConfirmed deletes the server-side file at line 234 without a durable security audit; failures are only sent to Debug.WriteLine at line 240. Entity notifications use the constant actor System (BaseController line 28), and failed notification sends are swallowed after Debug.WriteLine (NotificationService lines 63-66). No configured persistent audit sink or caller identity accompanies the destructive operation, preventing attribution and reliable investigation of arbitrary-file deletion."
+      },
+      "storyPoint": 3
+    },
+    {
+      "id": "CWE-22",
+      "title": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "evidence": {
+        "files": [
+          "Controllers\\CoursesController.cs:130",
+          "Controllers\\CoursesController.cs:170-175"
+        ],
+        "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-23",
+      "title": "Relative Path Traversal",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "evidence": {
+        "files": [
+          "Controllers\\CoursesController.cs:130",
+          "Controllers\\CoursesController.cs:170-175"
+        ],
+        "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+      },
+      "storyPoint": 5
+    },
+    {
+      "id": "CWE-36",
+      "title": "Absolute Path Traversal",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize absolute path sequences such as /abs/path that can resolve to a location that is outside of that directory.",
+      "evidence": {
+        "files": [
+          "Controllers\\CoursesController.cs:130",
+          "Controllers\\CoursesController.cs:170-175"
+        ],
+        "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130) and passes it to Server.MapPath (line 172), then File.Delete (line 175), without restricting the resolved path to Uploads\\TeachingMaterials. A valid small allowed-extension upload triggers deletion. Rooted virtual paths such as ~/Web.config, and relative traversal within the application such as ~/Uploads/TeachingMaterials/../../Web.config, can target arbitrary writable application files. File deletion is bounded by ASP.NET MapPath application-root restrictions and worker-process permissions, not a claimed OS-root escape."
+      },
+      "storyPoint": 5
+    },
+    {
+      "id": "CWE-79",
+      "title": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+      "category": "Injection Attacks",
+      "severity": "optional",
+      "description": "The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+      "evidence": {
+        "explanation": "NotificationSystem.showNotification concatenates Message, EntityType, Operation and CreatedBy directly into innerHTML at lines 80-84 without HTML encoding. NotificationService.ReceiveNotification accepts queue JSON at lines 74-76, and newly created queues grant Everyone FullControl at line 23. A local principal able to access MSMQ can enqueue a string-serialized Notification JSON containing HTML with an event handler; polling browsers execute that markup when the notification is returned. Normal MVC request validation is not assumed bypassed; this confirmed source is the permissive queue trust boundary.",
+        "files": [
+          "Scripts\\notifications.js:80-84",
+          "Services\\NotificationService.cs:23",
+          "Services\\NotificationService.cs:74-76"
+        ]
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-99",
+      "title": "Improper Control of Resource Identifiers ('Resource Injection')",
+      "category": "Injection Attacks",
+      "severity": "potential",
+      "description": "The product receives input from an upstream component, but it does not restrict or incorrectly restricts the input before it is used as an identifier for a resource that may be outside the intended sphere of control.",
+      "evidence": {
+        "explanation": "CoursesController.Edit uses the model-bound TeachingMaterialImagePath as the resource identifier in Server.MapPath and File.Delete without constraining it to the uploads directory. A valid small image upload plus an attacker-selected application virtual path can delete writable application files outside the intended teaching-material resources.",
+        "files": [
+          "Controllers\\CoursesController.cs:130",
+          "Controllers\\CoursesController.cs:172-175"
+        ]
+      },
+      "storyPoint": 3
+    }
+  ]
+}
