@@ -3,11 +3,11 @@ name: migrate-localdb-to-azure-sql
 description: Migrate from SQL Server LocalDB to Azure SQL Database, SKU GP_S_Gen5_2, region westus2. Do not use Azure SQL Managed Instance or SQL Server on a VM.
 ---
 
-# SQL Server LocalDB to Azure SQL Database Migration Instructions
+# SQL Server LocalDB to Azure SQL Database
 
 ## Overview
 
-Replace the LocalDB catalog used by `SchoolContext` with Azure SQL Database.
+Replace a SQL Server or LocalDB database with Azure SQL Database.
 
 Approved target:
 
@@ -15,13 +15,12 @@ Approved target:
 - SKU: General Purpose serverless, `GP_S_Gen5_2`
 - Region: westus2
 - Authentication: Managed Identity
-- Do not choose Azure SQL Managed Instance or SQL Server on a virtual machine
 
-The current source is `(LocalDb)\MSSQLLocalDB`, catalog `ContosoUniversityNoAuthEFCore`.
+Do not choose Azure SQL Managed Instance or SQL Server on a virtual machine. Read the current server, catalog, and connection-string name from the repository. Do not hardcode them.
 
 ## Package changes
 
-After the .NET 10 upgrade, replace `Microsoft.EntityFrameworkCore.SqlServer` 3.1.32 and add the Azure identity packages:
+After the .NET 10 upgrade, use the current SQL Server provider and Azure Identity:
 
 ```xml
 <ItemGroup>
@@ -30,12 +29,12 @@ After the .NET 10 upgrade, replace `Microsoft.EntityFrameworkCore.SqlServer` 3.1
 </ItemGroup>
 ```
 
-Remove the LocalDB connection string from `Web.config`.
+Remove the LocalDB connection string from configuration.
 
 ## Example usage
 
 ```csharp
-builder.Services.AddDbContext<SchoolContext>(options =>
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         new SqlConnection
         {
@@ -51,7 +50,7 @@ builder.Services.AddDbContext<SchoolContext>(options =>
 
 ## Using Managed Identity
 
-Grant the App Service managed identity the SQL role `db_datareader` and `db_datawriter` on the Contoso database. Do not create a SQL login for the application.
+Grant the App Service managed identity `db_datareader` and `db_datawriter` on the target database. Do not create a SQL login for the application.
 
 ## Troubleshooting
 

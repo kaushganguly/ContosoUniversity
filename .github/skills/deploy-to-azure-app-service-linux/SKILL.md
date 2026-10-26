@@ -3,11 +3,11 @@ name: deploy-to-azure-app-service-linux
 description: Migrate a .NET application to Azure App Service on Linux, SKU P1v3, region westus2. Do not use Container Apps, AKS, App Service on Windows, or a container image.
 ---
 
-# .NET Framework to Azure App Service on Linux Migration Instructions
+# .NET application to Azure App Service on Linux
 
 ## Overview
 
-Migrate the ASP.NET MVC 5 application to Azure App Service on Linux after the .NET 10 upgrade.
+Migrate an ASP.NET application to Azure App Service on Linux after the .NET 10 upgrade.
 
 Approved target:
 
@@ -22,7 +22,7 @@ Do not use Container Apps, AKS, App Service on Windows, a Dockerfile, or a conta
 
 ## Package changes
 
-No deployment package is added to the web project. Publish the upgraded .NET 10 project:
+No deployment package is added to the web project. The upgraded project targets .NET 10:
 
 ```xml
 <PropertyGroup>
@@ -33,7 +33,7 @@ No deployment package is added to the web project. Publish the upgraded .NET 10 
 ## Example usage
 
 ```powershell
-dotnet publish ContosoUniversity.csproj -c Release -o ./publish
+dotnet publish <project>.csproj -c Release -o ./publish
 Compress-Archive -Path ./publish/* -DestinationPath ./publish.zip
 az webapp deploy --resource-group <resource-group> --name <app-name> --src-path ./publish.zip --type zip
 ```
@@ -85,5 +85,5 @@ Solution: The compute target is Azure App Service on Linux, SKU P1v3. Do not add
 **Issue: Zip deploy fails because no SDK-style project exists**
 
 ```
-Solution: Complete the .NET 10 upgrade before deployment. App Service on Linux cannot host the .NET Framework 4.8 build.
+Solution: Complete the .NET 10 upgrade before deployment. App Service on Linux cannot host a .NET Framework build.
 ```

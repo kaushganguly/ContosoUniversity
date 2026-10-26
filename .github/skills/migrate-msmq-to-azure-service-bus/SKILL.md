@@ -3,23 +3,21 @@ name: migrate-msmq-to-azure-service-bus
 description: Migrate from MSMQ to Azure Service Bus, SKU Standard, region westus2. Use a queue. Do not use Event Hubs, Event Grid, or Storage queues.
 ---
 
-# MSMQ to Azure Service Bus Migration Instructions
+# MSMQ to Azure Service Bus
 
 ## Overview
 
-Replace `System.Messaging.MessageQueue` in `NotificationService` with Azure Service Bus.
+Replace `System.Messaging.MessageQueue` with Azure Service Bus.
 
 Approved target:
 
 - Messaging: Azure Service Bus
 - SKU: Standard
 - Region: westus2
-- One queue: `contoso-university-notifications`
+- One queue for the existing notification flow
 - Authentication: Managed Identity
 
-Do not use Event Hubs, Event Grid, or Storage queues. Do not add a topic unless a second subscriber exists.
-
-The current queue is `.\Private$\ContosoUniversityNotifications`. `SendNotification` serializes a `Notification` to JSON and sends it with `MessageQueue.Send`.
+Do not use Event Hubs, Event Grid, or Storage queues. Do not add a topic unless the code publishes to more than one subscriber. Read the current queue path from configuration. Do not hardcode it.
 
 ## Package changes
 
@@ -39,24 +37,17 @@ public class NotificationService : IAsyncDisposable
 {
     private readonly ServiceBusSender _sender;
 
-    public NotificationService(ServiceBusClient client)
+    public NotificationService(ServiceBusClient client, IConfiguration configuration)
     {
-        _sender = client.CreateSender("contoso-university-notifications");
+        var queueName = configuration["ServiceBus:QueueName"];
+        _sender = client.CreateSender(queueName);
     }
 
-    public async Task SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
+    public async Task SendNotificationAsync(string body, string subject)
     {
-        var notification = new Notification
+        await _sender.SendMessageAsync(new ServiceBusMessage(body)
         {
-            EntityType = entityType,
-            EntityId = entityId,
-            Operation = operation.ToString(),
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = userName ?? "System"
-        };
-        await _sender.SendMessageAsync(new ServiceBusMessage(JsonConvert.SerializeObject(notification))
-        {
-            Subject = $"{entityType} {operation}"
+            Subject = subject
         });
     }
 
@@ -73,7 +64,7 @@ builder.Services.AddSingleton(_ =>
         new DefaultAzureCredential()));
 ```
 
-`ServiceBus:Namespace` is the host name, for example `contoso.servicebus.windows.net`. Grant the app identity `Azure Service Bus Data Sender`.
+`ServiceBus:Namespace` is the host name, for example `<namespace>.servicebus.windows.net`. Grant the app identity `Azure Service Bus Data Sender`.
 
 ## API reference
 
@@ -86,7 +77,7 @@ builder.Services.AddSingleton(_ =>
 **Issue: The plan does not replace MSMQ**
 
 ```
-Solution: MSMQ cannot run on App Service on Linux. The replacement is Azure Service Bus Standard, queue contoso-university-notifications.
+Solution: MSMQ cannot run on App Service on Linux. The replacement is Azure Service Bus Standard and one queue.
 ```
 
 **Issue: Unauthorized on send**
