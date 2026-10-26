@@ -1,0 +1,227 @@
+{
+  "input_name": "CWE - Code Quality",
+  "execution_time_seconds": 90,
+  "result": {
+    "finding": "Assessed 16 CWE rules in Code Quality: 1 FOUND, 15 NOT_FOUND",
+    "values": [
+      {
+        "description": "The product parses a formatted message or structure, but it does not handle or incorrectly handles a length field that is inconsistent with the actual length of the associated data.",
+        "name": "Improper Handling of Length Parameter Inconsistency",
+        "id": "CWE-130",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product does not initialize critical variables, which causes the execution environment to use unexpected values.",
+        "name": "Missing Initialization of a Variable",
+        "id": "CWE-456",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 2,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+        "name": "Use of Uninitialized Variable",
+        "id": "CWE-457",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 2,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The code uses deprecated or obsolete functions, which suggests that the code has not been actively reviewed or maintained.",
+        "name": "Use of Obsolete Function",
+        "id": "CWE-477",
+        "severity": "optional",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 1,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product contains an expression that will always evaluate to false.",
+        "name": "Expression is Always False",
+        "id": "CWE-570",
+        "severity": "optional",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 1,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product contains an expression that will always evaluate to true.",
+        "name": "Expression is Always True",
+        "id": "CWE-571",
+        "severity": "optional",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 1,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product does not properly check inputs that are used for loop conditions, potentially leading to a denial of service or other consequences because of excessive looping.",
+        "name": "Unchecked Input for Loop Condition",
+        "id": "CWE-606",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.",
+        "name": "Improper Initialization",
+        "id": "CWE-665",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "When converting from one data type to another, such as long to integer, data can be omitted or translated in a way that produces unexpected values. If the resulting values are used in a sensitive context, then dangerous behaviors may occur.",
+        "name": "Incorrect Conversion between Numeric Types",
+        "id": "CWE-681",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product performs a calculation that generates incorrect or unintended results that are later used in security-critical decisions or resource management.",
+        "name": "Incorrect Calculation",
+        "id": "CWE-682",
+        "severity": "potential",
+        "evidence": {
+          "files": [
+            "PaginatedList.cs:24-28",
+            "Controllers/StudentsController.cs:15"
+          ],
+          "explanation": "StudentsController.Index binds the page number from request input and passes it to PaginatedList.Create. The expression (pageIndex - 1) * pageSize uses unchecked Int32 arithmetic; a sufficiently large page value overflows and produces an unintended negative Skip offset used in the database query."
+        },
+        "storyPoint": 5,
+        "status": "FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+        "name": "Missing Release of Resource after Effective Lifetime",
+        "id": "CWE-772",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product does not release a file descriptor or handle after its effective lifetime has ended, i.e., after the file descriptor/handle is no longer needed.",
+        "name": "Missing Release of File Descriptor or Handle after Effective Lifetime",
+        "id": "CWE-775",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product uses an expression in which operator precedence causes incorrect logic to be used.",
+        "name": "Operator Precedence Logic Error",
+        "id": "CWE-783",
+        "severity": "optional",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 1,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product allocates memory based on an untrusted, large size value, but it does not ensure that the size is within expected limits, allowing arbitrary amounts of memory to be allocated.",
+        "name": "Memory Allocation with Excessive Size Value",
+        "id": "CWE-789",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 5,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product contains an iteration or loop with an exit condition that cannot be reached, i.e., an infinite loop.",
+        "name": "Loop with Unreachable Exit Condition ('Infinite Loop')",
+        "id": "CWE-835",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 3,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      },
+      {
+        "description": "The product uses a dedicated, central data manager component as required by design, but it contains code that performs data-access operations that do not use this data manager.",
+        "name": "Data Access Operations Outside of Expected Data Manager Component",
+        "id": "CWE-1057",
+        "severity": "potential",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "storyPoint": 5,
+        "status": "NOT_FOUND",
+        "category": "Code Quality"
+      }
+    ],
+    "evidence": [
+      "Scanned application source files for code quality patterns, untrusted length values, arithmetic, control flow, and resource ownership."
+    ],
+    "confidence": "high"
+  },
+  "status": "success",
+  "timestamp": "2026-10-26T06:54:22.4569031Z",
+  "analysis_method": "LLM"
+}

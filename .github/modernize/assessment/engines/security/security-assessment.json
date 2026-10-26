@@ -1,0 +1,129 @@
+{
+  "CweFindings": [
+    {
+      "Severity": "potential",
+      "StoryPoint": 5,
+      "Files": [
+        "PaginatedList.cs:24-28",
+        "Controllers/StudentsController.cs:15"
+      ],
+      "Name": "Incorrect Calculation",
+      "Category": "Code Quality",
+      "Id": "CWE-682",
+      "Description": "The product performs a calculation that generates incorrect or unintended results that are later used in security-critical decisions or resource management.",
+      "Explanation": "StudentsController.Index binds the page number from request input and passes it to PaginatedList.Create. The expression (pageIndex - 1) * pageSize uses unchecked Int32 arithmetic; a sufficiently large page value overflows and produces an unintended negative Skip offset used in the database query."
+    },
+    {
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Files": [
+        "Services/NotificationService.cs:20-23"
+      ],
+      "Name": "Incorrect Permission Assignment for Critical Resource",
+      "Category": "Credentials & Secrets",
+      "Id": "CWE-732",
+      "Description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "Explanation": "NotificationService creates the private notification queue and grants MessageQueueAccessRights.FullControl to the broad Everyone principal. This allows unintended local actors to read from or write to the queue."
+    },
+    {
+      "Severity": "optional",
+      "StoryPoint": 8,
+      "Files": [
+        "Controllers/CoursesController.cs:47",
+        "Controllers/CoursesController.cs:229"
+      ],
+      "Name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "Category": null,
+      "Id": "CWE-22",
+      "Description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "Explanation": "CoursesController.Create binds TeachingMaterialImagePath from the form when no replacement upload is provided. CoursesController.DeleteConfirmed later passes this stored value to Server.MapPath and deletes the resolved file, without checking that the result remains within the teaching-material directory. A crafted relative virtual path can therefore target a file outside the intended upload directory."
+    },
+    {
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Files": [
+        "Controllers/CoursesController.cs:47",
+        "Controllers/CoursesController.cs:229"
+      ],
+      "Name": "Relative Path Traversal",
+      "Category": null,
+      "Id": "CWE-23",
+      "Description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "Explanation": "The form-bound Course.TeachingMaterialImagePath is later resolved by Server.MapPath in DeleteConfirmed and passed to File.Delete. Relative parent-directory segments are not rejected or canonicalized against the teaching-material directory before deletion."
+    },
+    {
+      "Severity": "mandatory",
+      "StoryPoint": 8,
+      "Files": [
+        "Controllers/CoursesController.cs:47",
+        "Controllers/CoursesController.cs:55",
+        "Controllers/CoursesController.cs:87"
+      ],
+      "Name": "Unrestricted Upload of File with Dangerous Type",
+      "Category": null,
+      "Id": "CWE-434",
+      "Description": "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.",
+      "Explanation": "CoursesController.Create accepts an uploaded teaching-material image after checking only the client-provided filename extension and size. It does not inspect the uploaded bytes or verify the media type before saving the content under the web-served Uploads/TeachingMaterials directory, so non-image or active content can be stored using an allowed image extension."
+    },
+    {
+      "Severity": "potential",
+      "StoryPoint": 3,
+      "Files": [
+        "Controllers/CoursesController.cs:47",
+        "Controllers/CoursesController.cs:229"
+      ],
+      "Name": "Improper Control of Resource Identifiers ('Resource Injection')",
+      "Category": "Injection Attacks",
+      "Id": "CWE-99",
+      "Description": "The product receives input from an upstream component, but it does not restrict or incorrectly restricts the input before it is used as an identifier for a resource that may be outside the intended sphere of control.",
+      "Explanation": "CoursesController.Create binds TeachingMaterialImagePath from request data. CoursesController.DeleteConfirmed uses the stored value with Server.MapPath and File.Delete, allowing a user-influenced identifier to select files beyond the intended teaching-material resource."
+    },
+    {
+      "Severity": "mandatory",
+      "StoryPoint": 13,
+      "Files": [
+        "Services/NotificationService.cs:23",
+        "Services/NotificationService.cs:74-76"
+      ],
+      "Name": "Deserialization of Untrusted Data",
+      "Category": "Injection Attacks",
+      "Id": "CWE-502",
+      "Description": "The product deserializes untrusted data without sufficiently ensuring that the resulting data will be valid.",
+      "Explanation": "NotificationService creates the MSMQ queue with Everyone full control and deserializes each received message body into Notification using JsonConvert.DeserializeObject without validating the resulting object. Queue messages therefore cross a writable boundary and are trusted as application data."
+    }
+  ],
+  "Summary": {
+    "CveCount": 1,
+    "TotalFindings": 8,
+    "TotalRulesAssessed": 59,
+    "CweCount": 7,
+    "ByCategory": {
+      "CVE": 1,
+      "Credentials & Secrets": 1,
+      "Injection Attacks": 2,
+      "Code Quality": 1
+    },
+    "BySeverity": {
+      "mandatory": 3,
+      "potential": 2,
+      "optional": 3
+    },
+    "RulesPassed": 52
+  },
+  "ProjectPath": ".",
+  "GeneratedAt": "2026-10-26T06:57:35.7699274Z",
+  "CveFindings": [
+    {
+      "Severity": "mandatory",
+      "StoryPoint": 1,
+      "Files": [
+        "packages.config:14"
+      ],
+      "Name": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass",
+      "Category": "CVE",
+      "Id": "CVE-2024-0056",
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient SQL Data Provider Security Feature Bypass Vulnerability\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable version range: < 2.1.7)\n\nRecommended fix:\n  - Upgrade Microsoft.Data.SqlClient to 2.1.7 or later.",
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient SQL Data Provider Security Feature Bypass Vulnerability\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable version range: < 2.1.7)\n\nRecommended fix:\n  - Upgrade Microsoft.Data.SqlClient to 2.1.7 or later."
+    }
+  ]
+}
