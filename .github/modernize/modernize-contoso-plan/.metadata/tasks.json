@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for ContosoUniversity.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade ContosoUniversity to .NET 10 while preserving its university functionality.",
+      "reason": "The application currently uses ASP.NET MVC 5 on the .NET Framework, which is incompatible with the requested .NET 10 Linux hosting target.",
+      "requirements": "Upgrade the application to net10.0, including migrating the ASP.NET MVC 5/System.Web application to a .NET 10-compatible web framework as required. Preserve existing university features and verify that the upgraded project builds and its tests pass.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "infrastructure",
+      "id": "002-infrastructure-bicep-landing-zone",
+      "description": "Generate Bicep infrastructure and provision the Azure App Service on Linux landing zone.",
+      "reason": "The application needs Azure hosting infrastructure for the requested deployment.",
+      "requirements": "Generate and validate Bicep for the minimum Azure hosting resources required to run the .NET 10 application on App Service for Linux, then provision them. Parameterize subscription, region, resource names, and SKU values that have not been provided. Do not choose or provision a database target; SQL Server LocalDB is the current source and its cloud replacement remains undecided.",
+      "iacType": "bicep",
+      "provision": true,
+      "skills": [
+        {
+          "name": "infrastructure-bicep-generation",
+          "location": "builtin"
+        }
+      ]
+    },
+    {
+      "type": "security",
+      "id": "003-security-cve-remediation",
+      "description": "Scan dependencies for known vulnerabilities and remediate findings before deployment.",
+      "reason": "Dependency security remediation is required for the modernization.",
+      "requirements": "Scan the upgraded project dependencies for known CVEs and remediate vulnerabilities to the minimum patched versions. For any fix requiring a major version upgrade, document the dependency, old and new versions, and breaking-change risk. Verify that the project builds and its tests pass after remediation. No specific security findings were supplied.",
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "004-deployment-app-service-linux",
+      "description": "Deploy the upgraded ContosoUniversity application to Azure App Service on Linux.",
+      "reason": "The requested modernization target includes deployment to Azure App Service on Linux.",
+      "requirements": "Deploy the .NET 10 application to the provisioned Linux App Service and verify that it starts successfully. Configure required runtime settings without embedding secrets. The database destination must be selected and configured before production use.",
+      "dependencies": [
+        "001-upgrade-dotnet-10",
+        "002-infrastructure-bicep-landing-zone",
+        "003-security-cve-remediation"
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "New resources provisioned by the Bicep infrastructure task.",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "deploying-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-26T01:30:07Z",
+    "version": "1.0"
+  }
+}
