@@ -3,21 +3,66 @@ name: migrate-localdb-to-azure-sql
 description: Migrate from SQL Server LocalDB to Azure SQL Database, SKU GP_S_Gen5_2, region westus2. Do not use Azure SQL Managed Instance or SQL Server on a VM.
 ---
 
-# Migrate SQL Server LocalDB to Azure SQL Database
+# SQL Server LocalDB to Azure SQL Database Migration Instructions
 
 ## Overview
 
-Use this skill when the application uses SQL Server or LocalDB and is migrated to Azure. The approved database target is Azure SQL Database.
+Replace the LocalDB catalog used by `SchoolContext` with Azure SQL Database.
 
-## Plan requirements
+Approved target:
 
-- Replace SQL Server LocalDB with Azure SQL Database. Do not choose Azure SQL Managed Instance, SQL Server on a VM, or leave the database target undecided.
-- SKU: General Purpose serverless, `GP_S_Gen5_2`.
-- Region: `westus2`.
-- Authentication: Microsoft Entra ID with Managed Identity. Do not add a SQL password or connection-string secret.
-- The Bicep landing zone must include this database. Do not parameterize the database SKU.
+- Database: Azure SQL Database
+- SKU: General Purpose serverless, `GP_S_Gen5_2`
+- Region: westus2
+- Authentication: Managed Identity
+- Do not choose Azure SQL Managed Instance or SQL Server on a virtual machine
 
-## Verification
+The current source is `(LocalDb)\MSSQLLocalDB`, catalog `ContosoUniversityNoAuthEFCore`.
 
-- `plan.md` names Azure SQL Database, SKU `GP_S_Gen5_2`, and region `westus2`.
-- The migration task lists this skill with `"location": "project"`.
+## Package changes
+
+After the .NET 10 upgrade, replace `Microsoft.EntityFrameworkCore.SqlServer` 3.1.32 and add the Azure identity packages:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+  <PackageReference Include="Azure.Identity" Version="1.13.2" />
+</ItemGroup>
+```
+
+Remove the LocalDB connection string from `Web.config`.
+
+## Example usage
+
+```csharp
+builder.Services.AddDbContext<SchoolContext>(options =>
+    options.UseSqlServer(
+        new SqlConnection
+        {
+            ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection"),
+            AccessToken = new DefaultAzureCredential()
+                .GetToken(
+                    new TokenRequestContext(new[] { "https://database.windows.net/.default" }))
+                .Token
+        }));
+```
+
+`DefaultConnection` contains the server and database only. It does not contain a SQL password.
+
+## Using Managed Identity
+
+Grant the App Service managed identity the SQL role `db_datareader` and `db_datawriter` on the Contoso database. Do not create a SQL login for the application.
+
+## Troubleshooting
+
+**Issue: The plan leaves the database target undecided**
+
+```
+Solution: Select Azure SQL Database, SKU GP_S_Gen5_2, region westus2. LocalDB cannot run on App Service on Linux.
+```
+
+**Issue: Login failed for user**
+
+```
+Solution: Use DefaultAzureCredential and grant the web app identity database roles. Do not add a SQL password.
+```

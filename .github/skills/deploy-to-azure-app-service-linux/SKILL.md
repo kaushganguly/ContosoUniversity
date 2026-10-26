@@ -3,33 +3,87 @@ name: deploy-to-azure-app-service-linux
 description: Migrate a .NET application to Azure App Service on Linux, SKU P1v3, region westus2. Do not use Container Apps, AKS, App Service on Windows, or a container image.
 ---
 
-# Deploy to Azure App Service on Linux
+# .NET Framework to Azure App Service on Linux Migration Instructions
 
 ## Overview
 
-Use this skill when the application is migrated to Azure and needs a compute target. The approved target is Azure App Service on Linux.
+Migrate the ASP.NET MVC 5 application to Azure App Service on Linux after the .NET 10 upgrade.
 
-## Plan requirements
+Approved target:
 
-- The compute target is Azure App Service on Linux. Do not use Container Apps, AKS, or App Service on Windows.
-- Do not add a containerization task, a Dockerfile, or a container registry.
-- Deploy the `dotnet publish` output as a zip package. Do not build or push a container image.
-- In Bicep, set the plan to Linux (`reserved: true`) and `linuxFxVersion` to `DOTNETCORE|10.0`.
-- Use the P1v3 SKU, the region westus2, HTTPS only, and a staging deployment slot.
-- Use Managed Identity for Azure data and messaging services. Do not add passwords, storage keys, or connection strings.
+- Compute: Azure App Service on Linux
+- SKU: P1v3
+- Region: westus2
+- Runtime: `DOTNETCORE|10.0`
+- Deploy the `dotnet publish` output as a zip package
+- HTTPS only, with a staging deployment slot
 
-## Verification
+Do not use Container Apps, AKS, App Service on Windows, a Dockerfile, or a container registry.
 
-- `plan.md` names Azure App Service on Linux, SKU P1v3, and region westus2.
-- `plan.md` does not name Container Apps, AKS, or a container registry as the compute target.
-- `.metadata/tasks.json` has one deployment task for App Service on Linux and no containerization task.
-- That deployment task lists this skill:
+## Package changes
 
-```json
-"skills": [
-  {
-    "name": "deploy-to-azure-app-service-linux",
-    "location": "project"
+No deployment package is added to the web project. Publish the upgraded .NET 10 project:
+
+```xml
+<PropertyGroup>
+  <TargetFramework>net10.0</TargetFramework>
+</PropertyGroup>
+```
+
+## Example usage
+
+```powershell
+dotnet publish ContosoUniversity.csproj -c Release -o ./publish
+Compress-Archive -Path ./publish/* -DestinationPath ./publish.zip
+az webapp deploy --resource-group <resource-group> --name <app-name> --src-path ./publish.zip --type zip
+```
+
+Bicep for the approved plan:
+
+```bicep
+resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
+  name: appServicePlanName
+  location: 'westus2'
+  sku: {
+    name: 'P1v3'
+    tier: 'PremiumV3'
   }
-]
+  properties: {
+    reserved: true
+  }
+}
+
+resource app 'Microsoft.Web/sites@2023-12-01' = {
+  name: webAppName
+  location: 'westus2'
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    siteConfig: {
+      linuxFxVersion: 'DOTNETCORE|10.0'
+      ftpsState: 'Disabled'
+    }
+  }
+}
+```
+
+## Using Managed Identity
+
+Bind the app identity to Azure SQL and Service Bus. Do not put passwords, storage keys, or connection-string secrets in App Service settings.
+
+## Troubleshooting
+
+**Issue: The plan selects Container Apps**
+
+```
+Solution: The compute target is Azure App Service on Linux, SKU P1v3. Do not add a containerization task.
+```
+
+**Issue: Zip deploy fails because no SDK-style project exists**
+
+```
+Solution: Complete the .NET 10 upgrade before deployment. App Service on Linux cannot host the .NET Framework 4.8 build.
 ```
