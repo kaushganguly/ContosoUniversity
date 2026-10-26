@@ -1,6 +1,6 @@
 ---
 name: migrate-localdb-to-azure-sql
-description: Migrate from SQL Server LocalDB to Azure SQL Database, SKU GP_S_Gen5_2, region westus2. Do not use Azure SQL Managed Instance or SQL Server on a VM.
+description: Migrate from SQL Server LocalDB to Azure SQL Database. Do not use Azure SQL Managed Instance or SQL Server on a VM.
 ---
 
 # SQL Server LocalDB to Azure SQL Database
@@ -12,11 +12,9 @@ Replace a SQL Server or LocalDB database with Azure SQL Database.
 Approved target:
 
 - Database: Azure SQL Database
-- SKU: General Purpose serverless, `GP_S_Gen5_2`
-- Region: westus2
 - Authentication: Managed Identity
 
-Do not choose Azure SQL Managed Instance or SQL Server on a virtual machine. Read the current server, catalog, and connection-string name from the repository. Do not hardcode them.
+Do not choose Azure SQL Managed Instance or SQL Server on a virtual machine. Do not choose the SKU or region in this skill. Read the current server, catalog, and connection-string name from the repository. Do not hardcode them.
 
 ## Package changes
 
@@ -57,7 +55,7 @@ Grant the App Service managed identity `db_datareader` and `db_datawriter` on th
 **Issue: The plan leaves the database target undecided**
 
 ```
-Solution: Select Azure SQL Database, SKU GP_S_Gen5_2, region westus2. LocalDB cannot run on App Service on Linux.
+Solution: Select Azure SQL Database. LocalDB cannot run on App Service on Linux.
 ```
 
 **Issue: Login failed for user**

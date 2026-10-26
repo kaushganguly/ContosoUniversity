@@ -1,6 +1,6 @@
 ---
 name: migrate-msmq-to-azure-service-bus
-description: Migrate from MSMQ to Azure Service Bus, SKU Standard, region westus2. Use a queue. Do not use Event Hubs, Event Grid, or Storage queues.
+description: Migrate from MSMQ to Azure Service Bus. Use a queue. Do not use Event Hubs, Event Grid, or Storage queues.
 ---
 
 # MSMQ to Azure Service Bus
@@ -12,12 +12,10 @@ Replace `System.Messaging.MessageQueue` with Azure Service Bus.
 Approved target:
 
 - Messaging: Azure Service Bus
-- SKU: Standard
-- Region: westus2
 - One queue for the existing notification flow
 - Authentication: Managed Identity
 
-Do not use Event Hubs, Event Grid, or Storage queues. Do not add a topic unless the code publishes to more than one subscriber. Read the current queue path from configuration. Do not hardcode it.
+Do not use Event Hubs, Event Grid, or Storage queues. Do not add a topic unless the code publishes to more than one subscriber. Do not choose the SKU or region in this skill. Read the current queue path from configuration. Do not hardcode it.
 
 ## Package changes
 
@@ -77,7 +75,7 @@ builder.Services.AddSingleton(_ =>
 **Issue: The plan does not replace MSMQ**
 
 ```
-Solution: MSMQ cannot run on App Service on Linux. The replacement is Azure Service Bus Standard and one queue.
+Solution: MSMQ cannot run on App Service on Linux. The replacement is Azure Service Bus and one queue.
 ```
 
 **Issue: Unauthorized on send**

@@ -1,6 +1,6 @@
 ---
 name: deploy-to-azure-app-service-linux
-description: Migrate a .NET application to Azure App Service on Linux, SKU P1v3, region westus2. Do not use Container Apps, AKS, App Service on Windows, or a container image.
+description: Migrate a .NET application to Azure App Service on Linux. Do not use Container Apps, AKS, App Service on Windows, or a container image.
 ---
 
 # .NET application to Azure App Service on Linux
@@ -12,13 +12,11 @@ Migrate an ASP.NET application to Azure App Service on Linux after the .NET 10 u
 Approved target:
 
 - Compute: Azure App Service on Linux
-- SKU: P1v3
-- Region: westus2
 - Runtime: `DOTNETCORE|10.0`
 - Deploy the `dotnet publish` output as a zip package
 - HTTPS only, with a staging deployment slot
 
-Do not use Container Apps, AKS, App Service on Windows, a Dockerfile, or a container registry.
+Do not use Container Apps, AKS, App Service on Windows, a Dockerfile, or a container registry. Do not choose the SKU or region in this skill. Those values come from the prompt or the infrastructure plan.
 
 ## Package changes
 
@@ -38,15 +36,14 @@ Compress-Archive -Path ./publish/* -DestinationPath ./publish.zip
 az webapp deploy --resource-group <resource-group> --name <app-name> --src-path ./publish.zip --type zip
 ```
 
-Bicep for the approved plan:
+Bicep for the Linux host. Parameterize the location and SKU:
 
 ```bicep
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: appServicePlanName
-  location: 'westus2'
+  location: location
   sku: {
-    name: 'P1v3'
-    tier: 'PremiumV3'
+    name: appServicePlanSku
   }
   properties: {
     reserved: true
@@ -55,7 +52,7 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
 
 resource app 'Microsoft.Web/sites@2023-12-01' = {
   name: webAppName
-  location: 'westus2'
+  location: location
   identity: {
     type: 'SystemAssigned'
   }
@@ -79,7 +76,7 @@ Bind the app identity to Azure SQL and Service Bus. Do not put passwords, storag
 **Issue: The plan selects Container Apps**
 
 ```
-Solution: The compute target is Azure App Service on Linux, SKU P1v3. Do not add a containerization task.
+Solution: The compute target is Azure App Service on Linux. Do not add a containerization task.
 ```
 
 **Issue: Zip deploy fails because no SDK-style project exists**
