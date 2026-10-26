@@ -46,12 +46,12 @@ follow.
 
 ## Migration Impact Summary
 
-| Application | Original Service | New Azure Service | Authentication | Comments |
-|-------------|------------------|-------------------|----------------|----------|
-| ContosoUniversity | ASP.NET MVC 5 | Azure Container Apps | Managed identity | .NET 10 |
-| ContosoUniversity | SQL Server LocalDB | Azure SQL Database | Managed identity | EF data |
-| ContosoUniversity | MSMQ | Azure Service Bus | Managed identity | Notifications |
-| ContosoUniversity | Local file I/O | Azure Blob Storage | Managed identity | File storage |
+| App | Source | Azure target | Authentication | Notes |
+|-----|--------|--------------|----------------|-------|
+| Contoso | ASP.NET MVC 5 | Container Apps | Managed identity | .NET 10 |
+| Contoso | SQL LocalDB | Azure SQL | Managed identity | EF data |
+| Contoso | MSMQ | Service Bus | Managed identity | Notifications |
+| Contoso | Local file I/O | Blob Storage | Managed identity | Files |
 
 ## Proposed Architecture
 
@@ -76,16 +76,16 @@ Bicep provisions the application environment and its Azure dependencies.
 Resource SKUs and monthly costs are not estimated because pricing and usage
 inputs were not provided.
 
-| Resource Type | Resource Name | SKU | Est. Monthly Cost | Purpose |
-|---------------|---------------|-----|-------------------|---------|
-| Resource group | Parameterized | N/A | Not estimated | Landing-zone boundary |
-| Container Apps environment | Parameterized | Consumption | Not estimated | Host the application |
-| Container App | ContosoUniversity | Consumption | Not estimated | Run the web application |
-| Container Registry | Parameterized | Basic | Not estimated | Store the application image |
-| Azure SQL server/database | Parameterized | To be selected | Not estimated | Application persistence |
-| Service Bus namespace/queue | Parameterized | To be selected | Not estimated | Application notifications |
-| Storage account/blob container | Parameterized | To be selected | Not estimated | Application file storage |
-| Log Analytics workspace | Parameterized | Per usage | Not estimated | Centralized application logs |
+| Resource | Name | SKU | Est. cost | Purpose |
+|----------|------|-----|-----------|---------|
+| Resource group | Parameterized | N/A | Unestimated | Boundary |
+| Container Apps env | Parameterized | Consumption | Unestimated | Hosting |
+| Container App | Contoso | Consumption | Unestimated | Application |
+| Container Registry | Parameterized | Basic | Unestimated | Images |
+| Azure SQL Database | Parameterized | TBD | Unestimated | Persistence |
+| Service Bus | Parameterized | TBD | Unestimated | Notifications |
+| Storage/blob | Parameterized | TBD | Unestimated | File storage |
+| Log Analytics | Parameterized | Usage | Unestimated | Logs |
 
 Resource names, region, and service SKUs are to be selected during
 implementation. Configure managed identity and least-privilege role
