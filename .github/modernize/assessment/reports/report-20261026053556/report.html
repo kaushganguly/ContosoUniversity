@@ -1205,7 +1205,7 @@ sequenceDiagram
 <th>Service</th><th>Property Key</th><th>Default</th><th>Profiles</th><th>Source</th>
 </tr></thead><tbody>
 <tr><td>ContosoUniversity</td><td><code>DefaultConnection</code></td><td>LocalDB integrated-security connection to <code>ContosoUniversityNoAuthEFCore</code></td><td>Default</td><td><code>Web.config</code></td></tr>
-<tr><td>ContosoUniversity</td><td><code>NotificationQueuePath</code></td><td><code>.<em>Private$.</em>ContosoUniversityNotifications</code></td><td>Default</td><td><code>Web.config</code>; service has matching fallback</td></tr>
+<tr><td>ContosoUniversity</td><td><code>NotificationQueuePath</code></td><td><code>.\Private$\ContosoUniversityNotifications</code></td><td>Default</td><td><code>Web.config</code>; service has matching fallback</td></tr>
 <tr><td>ContosoUniversity</td><td><code>webpages:Version</code></td><td><code>3.0.0.0</code></td><td>Default</td><td><code>Web.config</code></td></tr>
 <tr><td>ContosoUniversity</td><td><code>webpages:Enabled</code></td><td><code>false</code></td><td>Default</td><td><code>Web.config</code></td></tr>
 <tr><td>ContosoUniversity</td><td><code>ClientValidationEnabled</code></td><td><code>true</code></td><td>Default</td><td><code>Web.config</code></td></tr>
@@ -1384,9 +1384,9 @@ flowchart LR
 <tr><td>Web Frameworks</td><td>4</td><td>MVC 5.2.9, Razor 3.2.9, WebPages 3.2.9, Web Optimization 1.1.3</td><td>Classic System.Web MVC stack</td></tr>
 <tr><td>Database and ORM</td><td>8</td><td>EF Core 3.1.32, SQL Server provider 3.1.32, Microsoft.Data.SqlClient 2.1.4</td><td>Legacy EF Core on .NET Framework</td></tr>
 <tr><td>Security and Identity</td><td>1</td><td>Microsoft.Identity.Client 4.21.1</td><td>No application authentication integration was found</td></tr>
-<tr><td>UI libraries</td><td>6</td><td>Bootstrap 5.3.3, jQuery 3.7.1, jQuery Validation 1.21.0</td><td>Client-side assets are package-managed</td></tr>
+<tr><td>UI libraries</td><td>5</td><td>Bootstrap 5.3.3, jQuery 3.7.1, jQuery Validation 1.21.0</td><td>Client-side assets are package-managed</td></tr>
 <tr><td>Serialization</td><td>1</td><td>Newtonsoft.Json 13.0.3</td><td>Used for notification messages</td></tr>
-<tr><td>Utilities and runtime support</td><td>25</td><td>Microsoft.Extensions 3.1.32, System.* support packages</td><td>Includes compatibility/runtime packages, Antlr, WebGrease, and compiler support</td></tr>
+<tr><td>Utilities and runtime support</td><td>26</td><td>Microsoft.Extensions 3.1.32, System.* support packages</td><td>Includes compatibility/runtime packages, Antlr, WebGrease, and compiler support</td></tr>
 </tbody></table></div>
 <h3 id="version-compatibility-risks">Version & Compatibility Risks</h3>
 <p>The project targets .NET Framework 4.8 and uses ASP.NET MVC 5.2.9 and EF Core 3.1.32, which are legacy/end-of-support components for modernization planning. Microsoft.Data.SqlClient 2.1.4 is affected by CVE-2024-0056; version 2.1.7 is the first patched release in that branch. The declared packages target <code>net482</code>, while the project file targets <code>v4.8</code>.</p>
@@ -1408,12 +1408,12 @@ flowchart LR
 </div>
 <div id="tab-data" class="tab-panel">
   <div class="fact-content"><h1 id="data-architecture-persistence-layer">Data Architecture & Persistence Layer</h1>
-<p>The application persists university records and notification state in one SQL Server LocalDB database using EF Core 3.1.32. The model contains eight principal entity types, with Student and Instructor sharing a table-per-hierarchy Person table.</p>
+<p>The application persists university records and notification state in one SQL Server LocalDB database using EF Core 3.1.32. The model contains nine principal entity classes stored in seven tables; Student and Instructor share a table-per-hierarchy Person table.</p>
 <h2 id="database-configuration">Database Configuration</h2>
 <div class="table-wrap"><table><thead><tr>
 <th>Service/Module</th><th>DB Type</th><th>Profile</th><th>Driver</th><th>Connection</th><th>Migration Tool</th>
 </tr></thead><tbody>
-<tr><td>ContosoUniversity</td><td>SQL Server LocalDB</td><td>Default</td><td>Microsoft.EntityFrameworkCore.SqlServer 3.1.32 / Microsoft.Data.SqlClient 2.1.4</td><td>LocalDB <code>(LocalDb)\\MSSQLLocalDB</code>, database <code>ContosoUniversityNoAuthEFCore</code>; integrated security</td><td>None detected; startup uses <code>EnsureCreated</code> and programmatic seed data</td></tr>
+<tr><td>ContosoUniversity</td><td>SQL Server LocalDB</td><td>Default</td><td>Microsoft.EntityFrameworkCore.SqlServer 3.1.32 / Microsoft.Data.SqlClient 2.1.4</td><td>LocalDB <code>(LocalDb)\MSSQLLocalDB</code>, database <code>ContosoUniversityNoAuthEFCore</code>; integrated security</td><td>None detected; startup uses <code>EnsureCreated</code> and programmatic seed data</td></tr>
 </tbody></table></div>
 <h2 id="data-ownership-per-service">Data Ownership per Service</h2>
 <div class="table-wrap"><table><thead><tr>

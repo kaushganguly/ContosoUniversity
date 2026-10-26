@@ -1,12 +1,12 @@
 # Data Architecture & Persistence Layer
 
-The application persists university records and notification state in one SQL Server LocalDB database using EF Core 3.1.32. The model contains eight principal entity types, with Student and Instructor sharing a table-per-hierarchy Person table.
+The application persists university records and notification state in one SQL Server LocalDB database using EF Core 3.1.32. The model contains nine principal entity classes stored in seven tables; Student and Instructor share a table-per-hierarchy Person table.
 
 ## Database Configuration
 
 | Service/Module | DB Type | Profile | Driver | Connection | Migration Tool |
 |---|---|---|---|---|---|
-| ContosoUniversity | SQL Server LocalDB | Default | Microsoft.EntityFrameworkCore.SqlServer 3.1.32 / Microsoft.Data.SqlClient 2.1.4 | LocalDB `(LocalDb)\\MSSQLLocalDB`, database `ContosoUniversityNoAuthEFCore`; integrated security | None detected; startup uses `EnsureCreated` and programmatic seed data |
+| ContosoUniversity | SQL Server LocalDB | Default | Microsoft.EntityFrameworkCore.SqlServer 3.1.32 / Microsoft.Data.SqlClient 2.1.4 | LocalDB `(LocalDb)\MSSQLLocalDB`, database `ContosoUniversityNoAuthEFCore`; integrated security | None detected; startup uses `EnsureCreated` and programmatic seed data |
 
 ## Data Ownership per Service
 
@@ -100,5 +100,6 @@ The application uses one shared LocalDB database with all entity sets owned by t
 | Notification | Actor name and entity references | PII (potential) | No field-level encryption or masking identified |
 | Course, Enrollment | Student-course association and grades | Education record | No at-rest encryption or field-level access controls identified in application configuration |
 | Other entities | None identified | None | Not applicable |
+
 
 

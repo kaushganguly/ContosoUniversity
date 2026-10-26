@@ -47,9 +47,9 @@ flowchart LR
 | Web Frameworks | 4 | MVC 5.2.9, Razor 3.2.9, WebPages 3.2.9, Web Optimization 1.1.3 | Classic System.Web MVC stack |
 | Database and ORM | 8 | EF Core 3.1.32, SQL Server provider 3.1.32, Microsoft.Data.SqlClient 2.1.4 | Legacy EF Core on .NET Framework |
 | Security and Identity | 1 | Microsoft.Identity.Client 4.21.1 | No application authentication integration was found |
-| UI libraries | 6 | Bootstrap 5.3.3, jQuery 3.7.1, jQuery Validation 1.21.0 | Client-side assets are package-managed |
+| UI libraries | 5 | Bootstrap 5.3.3, jQuery 3.7.1, jQuery Validation 1.21.0 | Client-side assets are package-managed |
 | Serialization | 1 | Newtonsoft.Json 13.0.3 | Used for notification messages |
-| Utilities and runtime support | 25 | Microsoft.Extensions 3.1.32, System.* support packages | Includes compatibility/runtime packages, Antlr, WebGrease, and compiler support |
+| Utilities and runtime support | 26 | Microsoft.Extensions 3.1.32, System.* support packages | Includes compatibility/runtime packages, Antlr, WebGrease, and compiler support |
 
 ### Version & Compatibility Risks
 
@@ -70,3 +70,4 @@ The project targets .NET Framework 4.8 and uses ASP.NET MVC 5.2.9 and EF Core 3.
 
 Total test-scope dependencies: 0
 No test dependencies detected.
+
