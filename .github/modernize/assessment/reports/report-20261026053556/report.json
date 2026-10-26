@@ -1157,7 +1157,7 @@
     },
     "Database.0002": {
       "id": "Database.0002",
-      "description": "SQL database connection detected.\n\nEnsure the database is available/reachable on Azure.\n\nIf it is not, there are multiple ways you can move your data to Azure:\n    1. Migrate to Azure SQL Database.\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don\u2019t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
+      "description": "SQL database connection detected.\n\nEnsure the database is available/reachable on Azure.\n\nIf it is not, there are multiple ways you can move your data to Azure:\n    1. Migrate to Azure SQL Database.\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don’t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
       "title": "SQL database connection detected",
       "severity": "potential",
       "effort": 3,
@@ -1179,7 +1179,7 @@
     },
     "Identity.0002": {
       "id": "Identity.0002",
-      "description": "Your app is using windows authentication which is not supported on Azure App Service, Azure Container Apps and Azure Kubernetes Service.\n\nAzure App Service provides built-in authentication and authorization capabilities, so you can sign in users and access data by writing minimal or no code in your web app.\n\nFollow the link below for more information.\u0022",
+      "description": "Your app is using windows authentication which is not supported on Azure App Service, Azure Container Apps and Azure Kubernetes Service.\n\nAzure App Service provides built-in authentication and authorization capabilities, so you can sign in users and access data by writing minimal or no code in your web app.\n\nFollow the link below for more information.\"",
       "title": "Windows authentication detected",
       "severity": "mandatory",
       "effort": 3,
@@ -1276,5 +1276,66 @@
       ],
       "labels": []
     }
-  }
+  },
+  "security": [
+    {
+      "id": "CVE-2024-0056",
+      "evidence": {
+        "explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): SQL Data Provider Security Feature Bypass. Severity: HIGH. Microsoft.Data.SqlClient 2.1.4 is affected by the vulnerable range < 2.1.7; the first patched version is 2.1.7. The NuGet CLI dependency-tree command could not load the legacy WebApplication targets, so dependency collection fell back to declared packages.config entries; transitive packages could not be resolved.",
+        "files": [
+          "packages.config:14",
+          "ContosoUniversity.csproj:134-136"
+        ]
+      },
+      "title": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass",
+      "category": "CVE",
+      "severity": "mandatory",
+      "storyPoint": 1,
+      "description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): SQL Data Provider Security Feature Bypass. Severity: HIGH. Microsoft.Data.SqlClient 2.1.4 is affected by the vulnerable range < 2.1.7; the first patched version is 2.1.7. The NuGet CLI dependency-tree command could not load the legacy WebApplication targets, so dependency collection fell back to declared packages.config entries; transitive packages could not be resolved."
+    },
+    {
+      "id": "CWE-732",
+      "evidence": {
+        "explanation": "NotificationService creates the private notification queue and assigns MessageQueueAccessRights.FullControl to the Everyone principal. This grants any local actor with queue access full control over a security-sensitive queue.",
+        "files": [
+          "Services/NotificationService.cs:23"
+        ]
+      },
+      "title": "Incorrect Permission Assignment for Critical Resource",
+      "category": "Credentials & Secrets",
+      "severity": "optional",
+      "storyPoint": 5,
+      "description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors."
+    },
+    {
+      "id": "CWE-22",
+      "evidence": {
+        "explanation": "In CoursesController.Edit (POST), TeachingMaterialImagePath is included in the bound model. When a replacement image is uploaded, line 172 maps that client-supplied path and lines 173-175 delete the mapped file. A crafted traversal path can potentially resolve outside the intended TeachingMaterials directory.",
+        "files": [
+          "Controllers/CoursesController.cs:130",
+          "Controllers/CoursesController.cs:172"
+        ]
+      },
+      "title": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "storyPoint": 8,
+      "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory."
+    },
+    {
+      "id": "CWE-23",
+      "evidence": {
+        "explanation": "In CoursesController.Edit (POST), the model-bound TeachingMaterialImagePath is passed to Server.MapPath before deleting the old file. Because the posted path is not validated against the TeachingMaterials root, relative traversal segments may target a file outside that directory.",
+        "files": [
+          "Controllers/CoursesController.cs:130",
+          "Controllers/CoursesController.cs:172"
+        ]
+      },
+      "title": "Relative Path Traversal",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "storyPoint": 5,
+      "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory."
+    }
+  ]
 }
