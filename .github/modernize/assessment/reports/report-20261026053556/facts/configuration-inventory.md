@@ -31,7 +31,7 @@ Configuration comes from the legacy ASP.NET `Web.config` and project/MSBuild set
 | Service | Property Key | Default | Profiles | Source |
 |---|---|---|---|---|
 | ContosoUniversity | `DefaultConnection` | LocalDB integrated-security connection to `ContosoUniversityNoAuthEFCore` | Default | `Web.config` |
-| ContosoUniversity | `NotificationQueuePath` | `.*Private$.*ContosoUniversityNotifications` | Default | `Web.config`; service has matching fallback |
+| ContosoUniversity | `NotificationQueuePath` | `.\Private$\ContosoUniversityNotifications` | Default | `Web.config`; service has matching fallback |
 | ContosoUniversity | `webpages:Version` | `3.0.0.0` | Default | `Web.config` |
 | ContosoUniversity | `webpages:Enabled` | `false` | Default | `Web.config` |
 | ContosoUniversity | `ClientValidationEnabled` | `true` | Default | `Web.config` |
@@ -83,3 +83,4 @@ No secret store or provisioning pipeline was found. Database access relies on th
 | Bootstrap | 5.3.3 | `packages.config` |
 | jQuery | 3.7.1 | `packages.config` |
 | Build tool | MSBuild / Visual Studio project | Legacy project file |
+
