@@ -4,9 +4,9 @@
 
 | Metric | Value |
 |--------|-------|
-| Total Issues | 32 |
-| Mandatory Blockers | 18 |
-| Potential Issues | 7 |
+| Total Issues | 28 |
+| Mandatory Blockers | 16 |
+| Potential Issues | 5 |
 
 ## Component Information
 
@@ -262,54 +262,17 @@
 
 | Issue Name | Criticality | Story Points | Files |
 |------------|-------------|--------------|-------|
-| CWE-502: Deserialization of Untrusted Data | Mandatory | 13 | [2](#CWE-502_Deserialization_of_Untrusted_Data) |
-| CWE-434: Unrestricted Upload of File with Dangerous Type | Mandatory | 8 | [3](#CWE-434_Unrestricted_Upload_of_File_with_Dangerous_Type) |
 | CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass | Mandatory | 1 | [1](#CVE-2024-0056_Microsoft_Data_SqlClient_and_System_Data_SqlClient_vulnerable_to_SQL_Data_Provider_Security_Feature_Bypass) |
-| CWE-682: Incorrect Calculation | Potential | 5 | [2](#CWE-682_Incorrect_Calculation) |
-| CWE-99: Improper Control of Resource Identifiers ('Resource Injection') | Potential | 3 | [2](#CWE-99_Improper_Control_of_Resource_Identifiers_Resource_Injection) |
 | CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal') | Optional | 8 | [2](#CWE-22_Improper_Limitation_of_a_Pathname_to_a_Restricted_Directory_Path_Traversal) |
 | CWE-732: Incorrect Permission Assignment for Critical Resource | Optional | 5 | [1](#CWE-732_Incorrect_Permission_Assignment_for_Critical_Resource) |
 | CWE-23: Relative Path Traversal | Optional | 5 | [2](#CWE-23_Relative_Path_Traversal) |
 
 ### Security Issue Details
 
-<details id="CWE-502_Deserialization_of_Untrusted_Data">
-<summary><b>CWE-502: Deserialization of Untrusted Data</b> — affected files</summary>
-
-- `Services/NotificationService.cs:23`
-- `Services/NotificationService.cs:74-76`
-
-</details>
-
-<details id="CWE-434_Unrestricted_Upload_of_File_with_Dangerous_Type">
-<summary><b>CWE-434: Unrestricted Upload of File with Dangerous Type</b> — affected files</summary>
-
-- `Controllers/CoursesController.cs:47`
-- `Controllers/CoursesController.cs:55`
-- `Controllers/CoursesController.cs:87`
-
-</details>
-
 <details id="CVE-2024-0056_Microsoft_Data_SqlClient_and_System_Data_SqlClient_vulnerable_to_SQL_Data_Provider_Security_Feature_Bypass">
 <summary><b>CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass</b> — affected files</summary>
 
 - `packages.config:14`
-
-</details>
-
-<details id="CWE-682_Incorrect_Calculation">
-<summary><b>CWE-682: Incorrect Calculation</b> — affected files</summary>
-
-- `PaginatedList.cs:24-28`
-- `Controllers/StudentsController.cs:15`
-
-</details>
-
-<details id="CWE-99_Improper_Control_of_Resource_Identifiers_Resource_Injection">
-<summary><b>CWE-99: Improper Control of Resource Identifiers ('Resource Injection')</b> — affected files</summary>
-
-- `Controllers/CoursesController.cs:47`
-- `Controllers/CoursesController.cs:229`
 
 </details>
 

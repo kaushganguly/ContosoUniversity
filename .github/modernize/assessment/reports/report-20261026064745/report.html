@@ -241,7 +241,7 @@ if (document.readyState === 'loading') {
     <div class="app-info-container">
       <div class="app-info-column">
         <div class="app-info-row"><span class="app-info-label">Component Name</span><span class="app-info-value">ContosoUniversity</span></div>
-        <div class="app-info-row"><span class="app-info-label">Effort</span><span class="app-info-value" id="effort-display">L (total story points: 89)</span></div>
+        <div class="app-info-row"><span class="app-info-label">Effort</span><span class="app-info-value" id="effort-display">L (total story points: 60)</span></div>
       </div>
       <div class="app-info-column">
         <div class="app-info-row"><span class="app-info-label">Build Tools</span><span class="app-info-value">MSBuild</span></div>
@@ -296,13 +296,12 @@ if (document.readyState === 'loading') {
       </div>
       <div class="domain-summary-item">
 <svg viewBox="0 0 100 100" width="100" height="100" style="display:block;margin:0 auto;transform:rotate(-90deg);">
-  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-mandatory)" stroke-width="15" stroke-dasharray="80.97 219.91" stroke-dashoffset="-0.00"/>
-  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-potential)" stroke-width="15" stroke-dasharray="53.48 219.91" stroke-dashoffset="-82.47"/>
-  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-optional)" stroke-width="15" stroke-dasharray="80.97 219.91" stroke-dashoffset="-137.44"/>
+  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-mandatory)" stroke-width="15" stroke-dasharray="53.48 219.91" stroke-dashoffset="-0.00"/>
+  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-optional)" stroke-width="15" stroke-dasharray="163.43 219.91" stroke-dashoffset="-54.98"/>
 </svg>
 
         <h3>Security</h3>
-        <div class="count">8 issues</div>
+        <div class="count">4 issues</div>
       </div>
     </div>
     <div class="criticality-legend">
@@ -912,54 +911,11 @@ if (document.readyState === 'loading') {
     <thead><tr><th>Issue Category</th><th>Criticality</th><th>Story Point</th></tr></thead>
     <tbody>
     <tr class="issue-row" data-criticality="mandatory" onclick="toggleRow('row-security-0', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-0">&#x276F;</button> CWE-502: Deserialization of Untrusted Data</div></td>
-      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-mandatory"></span>Mandatory</span></td>
-      <td class="sp-cell">13</td>
-    </tr>
-    <tr class="detail-row" id="row-security-0" style="display:none;">
-      <td colspan="3">
-        <div class="detail-content">
-          <div class="file-list">
-            <table><thead><tr><th>File</th></tr></thead><tbody>
-            <tr><td><span class="file-path" title="Services/NotificationService.cs:23">Services/NotificationService.cs:23</span></td></tr>
-            <tr><td><span class="file-path" title="Services/NotificationService.cs:74-76">Services/NotificationService.cs:74-76</span></td></tr>
-            </tbody></table>
-          </div>
-          <div class="explanation-panel">
-            <h4>Explanation</h4>
-            <div><p>The product deserializes untrusted data without sufficiently ensuring that the resulting data will be valid.</p></div>
-          </div>
-        </div>
-      </td>
-    </tr>
-    <tr class="issue-row" data-criticality="mandatory" onclick="toggleRow('row-security-1', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-1">&#x276F;</button> CWE-434: Unrestricted Upload of File with Dangerous Type</div></td>
-      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-mandatory"></span>Mandatory</span></td>
-      <td class="sp-cell">8</td>
-    </tr>
-    <tr class="detail-row" id="row-security-1" style="display:none;">
-      <td colspan="3">
-        <div class="detail-content">
-          <div class="file-list">
-            <table><thead><tr><th>File</th></tr></thead><tbody>
-            <tr><td><span class="file-path" title="Controllers/CoursesController.cs:47">Controllers/CoursesController.cs:47</span></td></tr>
-            <tr><td><span class="file-path" title="Controllers/CoursesController.cs:55">Controllers/CoursesController.cs:55</span></td></tr>
-            <tr><td><span class="file-path" title="Controllers/CoursesController.cs:87">Controllers/CoursesController.cs:87</span></td></tr>
-            </tbody></table>
-          </div>
-          <div class="explanation-panel">
-            <h4>Explanation</h4>
-            <div><p>The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.</p></div>
-          </div>
-        </div>
-      </td>
-    </tr>
-    <tr class="issue-row" data-criticality="mandatory" onclick="toggleRow('row-security-2', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-2">&#x276F;</button> CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass</div></td>
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-0">&#x276F;</button> CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass</div></td>
       <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-mandatory"></span>Mandatory</span></td>
       <td class="sp-cell">1</td>
     </tr>
-    <tr class="detail-row" id="row-security-2" style="display:none;">
+    <tr class="detail-row" id="row-security-0" style="display:none;">
       <td colspan="3">
         <div class="detail-content">
           <div class="file-list">
@@ -974,54 +930,12 @@ if (document.readyState === 'loading') {
         </div>
       </td>
     </tr>
-    <tr class="issue-row" data-criticality="potential" onclick="toggleRow('row-security-3', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-3">&#x276F;</button> CWE-682: Incorrect Calculation</div></td>
-      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-potential"></span>Potential</span></td>
-      <td class="sp-cell">5</td>
-    </tr>
-    <tr class="detail-row" id="row-security-3" style="display:none;">
-      <td colspan="3">
-        <div class="detail-content">
-          <div class="file-list">
-            <table><thead><tr><th>File</th></tr></thead><tbody>
-            <tr><td><span class="file-path" title="PaginatedList.cs:24-28">PaginatedList.cs:24-28</span></td></tr>
-            <tr><td><span class="file-path" title="Controllers/StudentsController.cs:15">Controllers/StudentsController.cs:15</span></td></tr>
-            </tbody></table>
-          </div>
-          <div class="explanation-panel">
-            <h4>Explanation</h4>
-            <div><p>The product performs a calculation that generates incorrect or unintended results that are later used in security-critical decisions or resource management.</p></div>
-          </div>
-        </div>
-      </td>
-    </tr>
-    <tr class="issue-row" data-criticality="potential" onclick="toggleRow('row-security-4', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-4">&#x276F;</button> CWE-99: Improper Control of Resource Identifiers (&#x27;Resource Injection&#x27;)</div></td>
-      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-potential"></span>Potential</span></td>
-      <td class="sp-cell">3</td>
-    </tr>
-    <tr class="detail-row" id="row-security-4" style="display:none;">
-      <td colspan="3">
-        <div class="detail-content">
-          <div class="file-list">
-            <table><thead><tr><th>File</th></tr></thead><tbody>
-            <tr><td><span class="file-path" title="Controllers/CoursesController.cs:47">Controllers/CoursesController.cs:47</span></td></tr>
-            <tr><td><span class="file-path" title="Controllers/CoursesController.cs:229">Controllers/CoursesController.cs:229</span></td></tr>
-            </tbody></table>
-          </div>
-          <div class="explanation-panel">
-            <h4>Explanation</h4>
-            <div><p>The product receives input from an upstream component, but it does not restrict or incorrectly restricts the input before it is used as an identifier for a resource that may be outside the intended sphere of control.</p></div>
-          </div>
-        </div>
-      </td>
-    </tr>
-    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-5', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-5">&#x276F;</button> CWE-22: Improper Limitation of a Pathname to a Restricted Directory (&#x27;Path Traversal&#x27;)</div></td>
+    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-1', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-1">&#x276F;</button> CWE-22: Improper Limitation of a Pathname to a Restricted Directory (&#x27;Path Traversal&#x27;)</div></td>
       <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-optional"></span>Optional</span></td>
       <td class="sp-cell">8</td>
     </tr>
-    <tr class="detail-row" id="row-security-5" style="display:none;">
+    <tr class="detail-row" id="row-security-1" style="display:none;">
       <td colspan="3">
         <div class="detail-content">
           <div class="file-list">
@@ -1037,12 +951,12 @@ if (document.readyState === 'loading') {
         </div>
       </td>
     </tr>
-    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-6', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-6">&#x276F;</button> CWE-732: Incorrect Permission Assignment for Critical Resource</div></td>
+    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-2', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-2">&#x276F;</button> CWE-732: Incorrect Permission Assignment for Critical Resource</div></td>
       <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-optional"></span>Optional</span></td>
       <td class="sp-cell">5</td>
     </tr>
-    <tr class="detail-row" id="row-security-6" style="display:none;">
+    <tr class="detail-row" id="row-security-2" style="display:none;">
       <td colspan="3">
         <div class="detail-content">
           <div class="file-list">
@@ -1057,12 +971,12 @@ if (document.readyState === 'loading') {
         </div>
       </td>
     </tr>
-    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-7', this)" style="cursor:pointer;">
-      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-7">&#x276F;</button> CWE-23: Relative Path Traversal</div></td>
+    <tr class="issue-row" data-criticality="optional" onclick="toggleRow('row-security-3', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-3">&#x276F;</button> CWE-23: Relative Path Traversal</div></td>
       <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-optional"></span>Optional</span></td>
       <td class="sp-cell">5</td>
     </tr>
-    <tr class="detail-row" id="row-security-7" style="display:none;">
+    <tr class="detail-row" id="row-security-3" style="display:none;">
       <td colspan="3">
         <div class="detail-content">
           <div class="file-list">
