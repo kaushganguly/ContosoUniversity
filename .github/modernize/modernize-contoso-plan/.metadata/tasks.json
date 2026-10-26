@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for the Contoso University plan.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade ContosoUniversity from ASP.NET MVC 5 on .NET Framework 4.8 to ASP.NET Core on .NET 10.",
+      "reason": "The user explicitly requested .NET 10, and the existing application uses legacy ASP.NET MVC and a non-SDK-style project.",
+      "requirements": "Upgrade the application and project to net10.0, convert the legacy ASP.NET MVC application to ASP.NET Core, and preserve existing ContosoUniversity behavior. Include the required SDK-style project conversion and migration of startup, routing, views, and incompatible APIs. This is the single .NET upgrade task.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setup-baseline",
+      "description": "Capture the existing application's test baseline and dependency test strategy.",
+      "requirements": "Snapshot the application source from the repository root before code migration. Record the existing behavior in a frozen test specification and create the infra-decision-table for dependencies used by post-migration verification. Use real Azure services provisioned by this plan for integration verification.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "infrastructure",
+      "id": "003-infrastructure-bicep",
+      "description": "Generate and provision the Azure landing zone and application dependencies using Bicep.",
+      "reason": "The user explicitly requested Azure landing-zone provisioning as Bicep.",
+      "requirements": "Create Bicep infrastructure for the Azure Container Apps environment and application, container registry, Azure SQL Database, Azure Service Bus, Blob Storage, and centralized logging. Configure managed identity and least-privilege access. Parameterize subscription-specific names, region, and service SKUs; obtain the required subscription and region before provisioning.",
+      "iacType": "bicep",
+      "provision": true,
+      "skills": [
+        {
+          "name": "infrastructure-bicep-generation",
+          "location": "builtin"
+        }
+      ]
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-azure-services",
+      "description": "Migrate database, notification, and file-storage dependencies to Azure services.",
+      "reason": "The repository uses SQL Server LocalDB, MSMQ, and local or network file I/O.",
+      "requirements": "Migrate SQL Server LocalDB persistence to Azure SQL Database, MSMQ notifications to Azure Service Bus, and local or network file storage to Azure Blob Storage. Use managed identity for Azure service authentication and preserve the application's existing behavior.",
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-sql-database",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-azure-servicebus",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-azure-storage-blob",
+          "location": "builtin"
+        },
+        {
+          "name": "migration-managed-identity",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "005-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "requirements": "Verify the migrated application against the frozen baseline and the provisioned Azure SQL Database, Azure Service Bus, and Azure Blob Storage. Use the real-service strategy recorded in the baseline infra-decision-table.",
+      "dependencies": [
+        "002-setup-baseline",
+        "003-infrastructure-bicep",
+        "001-upgrade-dotnet-10",
+        "004-transform-azure-services"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "006-security-remediation",
+      "description": "Validate and remediate the repository's identified dependency and application security findings.",
+      "reason": "The user explicitly requested remediation of the security findings.",
+      "requirements": "Validate and remediate confirmed assessment findings, including reported CVEs affecting jquery-validation, jQuery, Bootstrap, and Microsoft.Data.SqlClient. Review and address applicable findings for synchronization, unchecked loop conditions, resource lifetime, logging, resource injection and path traversal, cross-site scripting, and permissions. Upgrade dependencies to patched versions; document breaking-change risks for any required major upgrade and document any finding determined not applicable. Verify the build and tests after remediation.",
+      "dependencies": [
+        "004-transform-azure-services"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "007-deployment-azure-container-apps",
+      "description": "Deploy the modernized ContosoUniversity application to Azure Container Apps.",
+      "requirements": "Build and deploy the .NET 10 application to the Azure Container Apps environment provisioned by the Bicep infrastructure task. Publish the application image to the provisioned container registry and configure access to Azure SQL Database, Azure Service Bus, and Blob Storage using managed identity.",
+      "dependencies": [
+        "001-upgrade-dotnet-10",
+        "003-infrastructure-bicep",
+        "004-transform-azure-services",
+        "005-integrationTest",
+        "006-security-remediation"
+      ],
+      "targetAzureService": "azurecontainerapp",
+      "resourceStatus": "Provision new resources using the Bicep infrastructure task.",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "azcli-containerapp-deploy",
+          "location": "builtin"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-26T00:58:24Z",
+    "version": "1.0"
+  }
+}
