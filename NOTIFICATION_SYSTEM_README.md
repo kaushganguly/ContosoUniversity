@@ -90,7 +90,7 @@ SendEntityNotification("Student", student.ID.ToString(), EntityOperation.CREATE)
 
 - Windows operating system (for MSMQ)
 - MSMQ feature enabled (Windows Features → Message Queuing)
-- .NET Framework 4.8
+- .NET 10.0
 - SQL Server (for Entity Framework)
 
 ## Testing the System
