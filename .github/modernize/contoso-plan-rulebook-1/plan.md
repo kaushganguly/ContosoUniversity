@@ -80,7 +80,7 @@ assumptions, not user-confirmed answers.
 - Use private endpoints for Azure SQL Database and Service Bus, NSGs on each
   subnet, and no public workload IPs; route ingress through Front Door,
   Application Gateway, or API Management. Apply WAF and CIS Azure Foundations
-  Benchmark controls.
+  Benchmark and Defender for Cloud controls.
 - Enable diagnostic settings for data-plane operations and centralized Log
   Analytics with 90-day online retention and one-year archive.
 - Include `/health` and `/ready` checks, structured Azure Monitor /
@@ -93,4 +93,5 @@ assumptions, not user-confirmed answers.
 - Follow `.editorconfig`, descriptive naming, async/non-blocking patterns,
   `IHttpClientFactory`, and safe exception handling. Preserve reversible
   migration steps and validate database migration and rollback before cutover;
-  production traffic requires zero-downtime deployment.
+  isolate resources by resource group, and complete the wave within 90 days.
+  Production traffic requires zero-downtime deployment.
