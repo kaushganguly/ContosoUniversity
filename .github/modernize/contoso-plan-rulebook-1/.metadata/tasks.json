@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for Contoso University to .NET 10 and Azure.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade Contoso University to .NET 10.",
+      "reason": "The current ASP.NET MVC 5 application targets .NET Framework 4.8; the requested .NET 10 upgrade provides a supported runtime for Azure modernization.",
+      "requirements": "Upgrade the application to .NET 10 and the modern project format. Replace the legacy ASP.NET MVC 5/System.Web hosting model with a .NET 10-compatible web application while preserving student, course, instructor, department, and enrollment workflows. Use supported Azure SDKs, built-in dependency injection, async/non-blocking patterns, IHttpClientFactory where HTTP clients are needed, and avoid sync-over-async, Thread.Sleep in asynchronous paths, and swallowed catch-all exceptions. Keep the work within the existing application scope.",
+      "skills": [],
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "The upgraded solution builds successfully.",
+        "passUnitTests": "All available unit tests pass."
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-localdb-to-azure-sql",
+      "description": "Move the application's relational database from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is a developer-local database and is not an appropriate hosted backing service for the Azure application.",
+      "requirements": "Migrate the application's relational data and database access from SQL Server LocalDB to Azure SQL Database. Preserve existing entities, relationships, and data behavior; provide a validated migration and rollback approach. Use managed identity and least-privilege RBAC for service authentication, avoid embedded connection keys, and protect confidential student data with encryption, customer-managed keys, and restricted access. Use private connectivity, approved-region data residency, and no cross-region replication without approval.",
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ],
+      "successCriteria": {
+        "passBuild": "The application builds with Azure SQL Database data access.",
+        "passUnitTests": "Existing database-related unit tests pass."
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-azure-service-bus",
+      "description": "Move notification messaging from MSMQ to Azure Service Bus.",
+      "reason": "The application currently relies on MSMQ, which is not the selected managed messaging service for Azure.",
+      "requirements": "Replace the MSMQ notification queue with an Azure Service Bus queue. Preserve notification creation, delivery, and receive behavior. Authenticate with managed identity and least-privilege RBAC, use private connectivity, implement retry with exponential backoff and jitter for external calls, and do not store shared access keys in configuration or source. Enable data-plane diagnostic settings and approved-region data residency.",
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "dependencies": [
+        "002-transform-localdb-to-azure-sql"
+      ],
+      "successCriteria": {
+        "passBuild": "The application builds with Azure Service Bus messaging.",
+        "passUnitTests": "Existing notification-related unit tests pass."
+      }
+    },
+    {
+      "type": "security",
+      "id": "004-security-cve-remediation",
+      "description": "Scan dependencies for known vulnerabilities and remediate identified CVEs.",
+      "reason": "Dependency security validation is required before deployment.",
+      "requirements": "Scan all application dependencies for known CVEs after the runtime and backing-service changes. Upgrade vulnerable dependencies to minimum patched versions; document any major-version breaking-change risk. Confirm no High or Critical dependency findings remain before production deployment. Include dependency vulnerability scanning with build, unit-test, and code-analysis gates; verify the build and available tests.",
+      "dependencies": [
+        "003-transform-msmq-to-azure-service-bus"
+      ],
+      "successCriteria": {
+        "passBuild": "The application builds after dependency remediation.",
+        "passUnitTests": "All available unit tests pass after remediation."
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "005-deployment-azure-app-service-linux",
+      "description": "Deploy Contoso University and its Azure backing services to Azure.",
+      "reason": "The requested Azure migration includes hosting the modernized web application and its managed backing services in Azure.",
+      "requirements": "Deploy the .NET 10 web application to Azure App Service for Linux and configure Azure SQL Database, Azure Service Bus, Azure Key Vault, and Azure App Configuration as needed. Generate all required infrastructure in Bicep; use approved regions, resource names matching {env}-contoso-{service}-{resourcetype}, all required policy tags, right-sized/consumption resources where appropriate, managed identity with least-privilege RBAC, Key Vault RBAC, TLS 1.2+, encryption at rest, customer-managed keys for confidential student data, private endpoints for data services, NSGs on each subnet, and no public workload IPs (route ingress through Front Door, Application Gateway, or API Management). Apply WAF and CIS Azure Foundations Benchmark controls, prevent unapproved cross-region replication, and enable data-plane diagnostics with central Log Analytics (90-day online retention, one-year archive). Use App Configuration for non-secret settings and Key Vault for secrets; do not put secrets in source, configuration files, or environment variables. Provide /health and /ready endpoints, structured Azure Monitor/OpenTelemetry telemetry, graceful shutdown, resilient external calls, and environment-standard .editorconfig/coding practices. Include build, unit-test, code-analysis, dependency/container scanning as applicable, staging and smoke tests, at least 80% code coverage, and production approval gates. Plan validated data migration, rollback, and zero-downtime production cutover. No subscription IDs, resource IDs, or connection strings were provided.",
+      "skills": [
+        {
+          "name": "deploy-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Create required Azure resources through the deployment workflow; no existing target environment was provided.",
+      "deploymentTool": "bicep",
+      "dependencies": [
+        "004-security-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "contoso-plan-rulebook-1",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-27T01:34:36.962Z",
+    "version": "1.0"
+  }
+}
