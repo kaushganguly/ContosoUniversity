@@ -26,17 +26,14 @@
 - **Severity:** high
 - **Files:** packages.config:14
 
-[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass 
+[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass
 
 Severity: HIGH
 
-Affected dependencies:
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range < 2.1.7; patched version 
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 3.0.0, < 3.1.5; patched version 
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 4.0.0, < 4.0.5; patched version 
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 5.0.0, < 5.1.3; patched version 
+Affected dependency:
+  - Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); vulnerable range < 2.1.7
 
-Recommended fix: upgrade affected dependencies to a patched version listed above.
+Recommended fix: upgrade Microsoft.Data.SqlClient to 2.1.7 or later.
 
 ## CWE Findings (Code-Level Vulnerabilities)
 
@@ -71,4 +68,6 @@ CoursesController.Edit accepts TeachingMaterialImagePath through model binding. 
 - **Files:** Controllers/CoursesController.cs:130, Controllers/CoursesController.cs:172
 
 The model-bound TeachingMaterialImagePath is passed to Server.MapPath during CoursesController.Edit, then the resulting path is deleted (lines 130, 170-175). Relative traversal segments such as ../ are not rejected or constrained to the upload directory.
+
+
 

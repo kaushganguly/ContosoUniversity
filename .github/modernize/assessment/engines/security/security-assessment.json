@@ -26,11 +26,11 @@
       "Category": "CVE",
       "Severity": "mandatory",
       "StoryPoint": 1,
-      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range < 2.1.7; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 3.0.0, < 3.1.5; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 4.0.0, < 4.0.5; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 5.0.0, < 5.1.3; patched version \n\nRecommended fix: upgrade affected dependencies to a patched version listed above.",
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); vulnerable range < 2.1.7\n\nRecommended fix: upgrade Microsoft.Data.SqlClient to 2.1.7 or later.",
       "Files": [
         "packages.config:14"
       ],
-      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range < 2.1.7; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 3.0.0, < 3.1.5; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 4.0.0, < 4.0.5; patched version \n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14); affected range >= 5.0.0, < 5.1.3; patched version \n\nRecommended fix: upgrade affected dependencies to a patched version listed above."
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); vulnerable range < 2.1.7\n\nRecommended fix: upgrade Microsoft.Data.SqlClient to 2.1.7 or later."
     }
   ],
   "CweFindings": [

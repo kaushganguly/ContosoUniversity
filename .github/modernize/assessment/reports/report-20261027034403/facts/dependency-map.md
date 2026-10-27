@@ -20,7 +20,7 @@ flowchart LR
     subgraph Client["Client UI"]
         Bootstrap["Bootstrap 5.3.3"]
         JQuery["jQuery 3.7.1"]
-        UiOther["4 validation and optimization packages"]
+        UiOther["5 validation and optimization packages"]
     end
     subgraph Runtime["Runtime Infrastructure"]
         Extensions["Microsoft.Extensions 3.1.32 packages"]
