@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernize ContosoUniversity to .NET 10 and Azure managed services.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade the application from .NET Framework 4.8 to .NET 10.",
+      "reason": "The requested target is .NET 10, and the current .NET Framework application requires modernization to run on that target.",
+      "requirements": "Migrate the ASP.NET MVC application to a supported .NET 10 web framework and project format while preserving existing controllers, views, and school workflows. Resolve runtime and dependency compatibility. Meet the rulebook's application requirements for /health and /ready endpoints, structured OpenTelemetry or Azure Monitor telemetry, graceful shutdown, and retry with exponential backoff and jitter for external calls. Provide an .editorconfig, descriptive names, async/non-blocking code, four-space indentation, LF line endings, and the 120-character soft line limit. Avoid sync-over-async, direct HttpClient construction, Thread.Sleep in asynchronous paths, and swallowed catch-all exceptions. Use built-in dependency injection and IHttpClientFactory where applicable.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-localdb-to-azure-sql",
+      "description": "Move the application database from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is an on-machine development database and is not an Azure hosting target for the migrated application.",
+      "requirements": "Migrate the application's SQL Server LocalDB persistence to Azure SQL Database and preserve the existing schema and data through a validated migration and rollback approach. Use managed identity for service-to-service authentication; do not use embedded connection keys or secrets in source, configuration, or environment variables. Require TLS 1.2 or higher, encryption at rest, RBAC, private connectivity, and diagnostic logging for database operations. Avoid SELECT *.",
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ],
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-azure-servicebus",
+      "description": "Replace MSMQ notifications with an Azure Service Bus queue.",
+      "reason": "The existing MSMQ dependency is not suitable for the Azure App Service target.",
+      "requirements": "Replace the application's MSMQ notification queue with an Azure Service Bus queue and preserve the existing asynchronous notification behavior. Use managed identity for authentication and avoid embedded credentials. Require TLS 1.2 or higher, private connectivity, and retry with exponential backoff and jitter for service calls; support graceful cancellation and shutdown.",
+      "dependencies": [
+        "002-transform-localdb-to-azure-sql"
+      ],
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "004-security-cve-remediation",
+      "description": "Scan dependencies and remediate known vulnerabilities before deployment.",
+      "reason": "Security and CVE remediation is mandatory for every modernization plan.",
+      "requirements": "Run dependency vulnerability scanning and code analysis; remediate vulnerable dependencies to minimum patched versions and document breaking-change risks when a major upgrade is required. Verify build, unit tests, and at least 80% code coverage. Ensure no High or Critical dependency findings remain before production deployment. Check the applicable CIS Azure Foundations Benchmark, WAF, identity, Key Vault, TLS, encryption, and audit-logging controls against the deployment prerequisites.",
+      "dependencies": [
+        "003-transform-msmq-to-azure-servicebus"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "005-deployment-azure-appservice-linux",
+      "description": "Deploy the migrated web application to Azure App Service on Linux.",
+      "reason": "The requested Azure migration requires an Azure hosting target; the rulebook selects App Service for a non-containerized web application.",
+      "requirements": "Deploy the modernized application to Azure App Service on Linux using managed identity and no containerization. Externalize non-secret settings to Azure App Configuration and store secrets in Key Vault with RBAC. Use resources supplied or provisioned separately; resource creation is not included in this plan. Require Bicep-managed infrastructure changes rather than portal-only resources, private endpoints for data services, subnet NSGs, and no direct public workload IPs; route ingress through an approved gateway. Enforce TLS 1.2 or higher and encryption at rest, use an approved region, required resource naming and tags, right-sized consumption resources, and resource-group isolation. Configure diagnostics to the central Log Analytics workspace with 90-day online and one-year archive retention. Include staging deployment, smoke checks, and production approval/zero-downtime controls where applicable. Record any environment-level rulebook controls that cannot be verified without the target Azure environment.",
+      "dependencies": [
+        "004-security-cve-remediation"
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Existing or separately provisioned Azure resources; availability must be confirmed before deployment.",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "deploy-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernization-plan-rulebook",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-27T00:01:30Z",
+    "version": "1.0"
+  }
+}
