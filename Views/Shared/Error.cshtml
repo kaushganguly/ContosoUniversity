@@ -1,4 +1,5 @@
-@model System.Web.Mvc.HandleErrorInfo
+@using ContosoUniversity.Models
+@model ErrorViewModel
 
 @{
     ViewBag.Title = "Error";
@@ -7,15 +8,9 @@
 <h1 class="text-danger">Error.</h1>
 <h2 class="text-danger">An error occurred while processing your request.</h2>
 
-@if (Model != null && HttpContext.Current.IsDebuggingEnabled)
+@if (Model != null && Model.ShowRequestId)
 {
     <p>
-        <strong>Exception Details:</strong> @Model.Exception.Message
-    </p>
-    <p>
-        <strong>Controller:</strong> @Model.ControllerName
-    </p>
-    <p>
-        <strong>Action:</strong> @Model.ActionName
+        <strong>Request Id:</strong> @Model.RequestId
     </p>
 }

@@ -1,0 +1,14 @@
+## .NET build artifacts
+bin/
+obj/
+*.user
+
+## Visual Studio
+.vs/
+
+## Uploaded content (user-generated at runtime)
+wwwroot/Uploads/
+
+## OS files
+.DS_Store
+Thumbs.db
