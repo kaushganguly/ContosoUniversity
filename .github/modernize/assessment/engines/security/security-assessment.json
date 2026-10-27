@@ -1,0 +1,88 @@
+{
+  "GeneratedAt": "2026-10-27T03:50:03.7468516Z",
+  "ProjectPath": ".",
+  "Summary": {
+    "ByCategory": {
+      "Code Quality": 1,
+      "Credentials & Secrets": 1,
+      "CVE": 1,
+      "File & Path Security": 2
+    },
+    "TotalFindings": 5,
+    "TotalRulesAssessed": 59,
+    "CweCount": 4,
+    "CveCount": 1,
+    "BySeverity": {
+      "mandatory": 1,
+      "optional": 4,
+      "potential": 0
+    },
+    "RulesPassed": 55
+  },
+  "CveFindings": [
+    {
+      "Id": "CVE-2024-0056",
+      "Name": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass ",
+      "Category": "CVE",
+      "Severity": "mandatory",
+      "StoryPoint": 1,
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); vulnerable range < 2.1.7\n\nRecommended fix: upgrade Microsoft.Data.SqlClient to 2.1.7 or later.",
+      "Files": [
+        "packages.config:14"
+      ],
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass\n\nSeverity: HIGH\n\nAffected dependency:\n  - Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); vulnerable range < 2.1.7\n\nRecommended fix: upgrade Microsoft.Data.SqlClient to 2.1.7 or later."
+    }
+  ],
+  "CweFindings": [
+    {
+      "Id": "CWE-570",
+      "Name": "Expression is Always False",
+      "Category": "Code Quality",
+      "Severity": "optional",
+      "StoryPoint": 1,
+      "Description": "The product contains an expression that will always evaluate to false.",
+      "Files": [
+        "Controllers/CoursesController.cs:29-32"
+      ],
+      "Explanation": "CoursesController.Details calls Single(), which either returns a non-null entity or throws when no result exists; the subsequent course == null condition at line 30 is unreachable and can never be true."
+    },
+    {
+      "Id": "CWE-732",
+      "Name": "Incorrect Permission Assignment for Critical Resource",
+      "Category": "Credentials & Secrets",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "Files": [
+        "Services/NotificationService.cs:23"
+      ],
+      "Explanation": "NotificationService creates the private MSMQ queue and assigns MessageQueueAccessRights.FullControl to Everyone (line 23). This allows any local actor with queue access to read, send, or modify messages beyond the application service principal."
+    },
+    {
+      "Id": "CWE-22",
+      "Name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 8,
+      "Description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:130",
+        "Controllers/CoursesController.cs:172"
+      ],
+      "Explanation": "CoursesController.Edit accepts TeachingMaterialImagePath through model binding. When an uploaded image is supplied, the action passes that caller-controlled value to Server.MapPath and deletes the resolved file without checking that the canonical path remains beneath the TeachingMaterials upload directory (lines 130, 170-175). A crafted relative path can therefore target a file outside the intended upload directory."
+    },
+    {
+      "Id": "CWE-23",
+      "Name": "Relative Path Traversal",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:130",
+        "Controllers/CoursesController.cs:172"
+      ],
+      "Explanation": "The model-bound TeachingMaterialImagePath is passed to Server.MapPath during CoursesController.Edit, then the resulting path is deleted (lines 130, 170-175). Relative traversal segments such as ../ are not rejected or constrained to the upload directory."
+    }
+  ]
+}
