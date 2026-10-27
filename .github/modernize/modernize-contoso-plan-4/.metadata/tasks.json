@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for ContosoUniversity.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade ContosoUniversity to .NET 10.",
+      "reason": "The requested Azure modernization requires a supported runtime and the current application targets .NET Framework 4.8.",
+      "requirements": "Upgrade the application from .NET Framework 4.8 to .NET 10, including the project format and framework-dependent application changes required for a working build. Preserve existing application behavior and ensure the project builds and its tests pass.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setupBaseline",
+      "description": "Capture a frozen baseline test specification before migration.",
+      "reason": "A baseline provides a consistent verification point for the application behavior affected by the migration.",
+      "requirements": "Snapshot the project's main source directory (repository root: .) and operate on the snapshot. Record baseline tests and the real-or-mock strategy for each external dependency; use mocked dependencies for this plan. This task has no dependencies and can run in parallel with the runtime upgrade and infrastructure work.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-localdb-to-azure-sql",
+      "description": "Migrate the application's LocalDB persistence to Azure SQL Database.",
+      "reason": "The application currently uses SQL Server LocalDB, which is not an appropriate managed production database target.",
+      "requirements": "Replace SQL Server LocalDB with Azure SQL Database while preserving the application's data access and behavior. Use managed identity for authentication, TLS 1.2 or later, and private connectivity. Define and validate a data migration and rollback approach before production cutover.",
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-msmq-to-servicebus",
+      "description": "Migrate notification messaging from MSMQ to Azure Service Bus.",
+      "reason": "The current notification service depends on Windows MSMQ, which is not a managed Azure messaging service.",
+      "requirements": "Replace the MSMQ notification queue with an Azure Service Bus queue. Preserve notification delivery behavior, use managed identity and TLS 1.2 or later, and use private connectivity. Keep this migration chained after the database migration to avoid concurrent changes.",
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "dependencies": [
+        "003-transform-localdb-to-azure-sql"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "005-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification.",
+      "reason": "Integration verification checks that the migrated database and queue preserve the application behavior recorded in the baseline.",
+      "requirements": "Verify the migrated persistence and notification flows against the frozen baseline. Use mocked dependencies because no Azure test environment was provided.",
+      "dependencies": [
+        "002-setupBaseline",
+        "001-upgrade-dotnet-net10",
+        "003-transform-localdb-to-azure-sql",
+        "004-transform-msmq-to-servicebus"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan dependencies for known CVEs and remediate identified vulnerabilities.",
+      "reason": "Security remediation is mandatory for every modernization plan before deployment.",
+      "requirements": "Scan all project dependencies for known CVEs and remediate identified vulnerabilities by upgrading to minimum patched versions. If a fix requires a major version upgrade, document the affected dependency, current and target versions, and breaking-change risk. Verify the build and tests after remediation.",
+      "dependencies": [
+        "005-integrationTest"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "007-deployment-appservice",
+      "description": "Deploy ContosoUniversity to Azure App Service.",
+      "reason": "The requested Azure migration includes hosting the modernized web application on Azure.",
+      "requirements": "Deploy the .NET 10 application as a non-containerized web app to an existing, approved Azure App Service environment. Use managed identity for service-to-service access, enforce TLS 1.2 or later, and apply the operational guardrails in the plan. Confirm the target resource and production cutover/rollback approach before deployment; this plan does not provision infrastructure.",
+      "targetAzureService": "appservice",
+      "resourceStatus": "Use an existing approved Azure App Service; identify the target before execution.",
+      "deploymentTool": "bicep",
+      "skills": [
+        {
+          "name": "azcli-appservice-deploy",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": [
+        "006-security-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan-4",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-27T03:56:47.953Z",
+    "version": "1.0"
+  }
+}
