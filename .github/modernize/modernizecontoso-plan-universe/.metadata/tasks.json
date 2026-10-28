@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for upgrading ContosoUniversity to .NET 10 and migrating it to Azure.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10.",
+      "reason": "The requested target is .NET 10, and the current .NET Framework application is outside the rulebook's supported target.",
+      "requirements": "Modernize the ASP.NET MVC 5 application to run on .NET 10 and a supported web framework while preserving its existing routes, views, authentication behavior, and university management workflows. Convert the project to SDK-style as needed. Keep the application buildable and testable, use async APIs without sync-over-async, avoid swallowed exceptions, and provide an .editorconfig with the rulebook's four-space indentation and LF line endings.",
+      "successCriteria": {
+        "passBuild": "The application builds for net10.0.",
+        "passUnitTests": "Existing and migration-related unit tests pass."
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setup-baseline",
+      "description": "Capture the current application behavior and define the integration-test baseline.",
+      "reason": "A frozen baseline is needed to verify that the application behavior is preserved during the runtime and service migrations.",
+      "requirements": "Snapshot the project root (.) before migration. Record the existing user-facing workflows and prepare baseline test cases, test data, and an infra-decision-table that selects mock mode for Azure SQL Database and Azure Service Bus unless a usable test environment is later provided."
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-localdb-to-azure-sql",
+      "description": "Migrate the application's SQL Server LocalDB data access to Azure SQL Database.",
+      "reason": "LocalDB is an on-machine development database and is not the managed Azure data service required for the cloud application.",
+      "requirements": "Move the existing database schema and application data to Azure SQL Database and preserve Entity Framework data-access behavior. Authenticate service-to-service with managed identity and DefaultAzureCredential; use least-privilege RBAC and do not store connection strings containing keys. Require TLS 1.2+, platform-managed encryption at rest, and private endpoint access. Include data validation and a rollback plan before cutover, use parameterized queries (never SELECT *), and enable diagnostic logging for data-plane operations with centralized retention aligned to the rulebook.",
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "The application builds with Azure SQL Database data access.",
+        "passUnitTests": "Data access and migration verification tests pass."
+      },
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ]
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-msmq-to-servicebus",
+      "description": "Migrate application notifications from MSMQ to Azure Service Bus.",
+      "reason": "The application currently depends on MSMQ, which is not the managed Azure messaging service approved by the rulebook.",
+      "requirements": "Replace the MSMQ notification queue with an Azure Service Bus queue while preserving notification behavior and message processing. Use managed identity and DefaultAzureCredential with least-privilege RBAC, never embedded connection keys. Require TLS 1.2+, private endpoint access, diagnostic logging for data-plane operations, and retry with exponential backoff and jitter for transient service calls.",
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "The application builds with Azure Service Bus messaging.",
+        "passUnitTests": "Notification and message-processing tests pass."
+      },
+      "dependencies": [
+        "003-transform-localdb-to-azure-sql"
+      ]
+    },
+    {
+      "type": "integrationTest",
+      "id": "005-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verify the migrated application and its service interactions against the frozen baseline.",
+      "requirements": "Run the baseline's mock-mode test strategy for Azure SQL Database and Azure Service Bus. Verify the migrated university workflows and notification behavior against the captured baseline without storing resource IDs, subscription IDs, or connection strings.",
+      "dependencies": [
+        "001-upgrade-dotnet-net10",
+        "002-setup-baseline",
+        "003-transform-localdb-to-azure-sql",
+        "004-transform-msmq-to-servicebus"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan dependencies for known vulnerabilities and remediate identified CVEs before deployment.",
+      "reason": "Dependency vulnerabilities must be addressed before the modernized application is deployed.",
+      "requirements": "Scan all project dependencies for known CVEs and upgrade vulnerable dependencies to the minimum patched versions. If a fix requires a major version upgrade, document the affected dependency, current and target versions, and breaking-change risk. Verify the build and tests after remediation. Do not deploy with High or Critical dependency findings.",
+      "successCriteria": {
+        "passBuild": "The application builds after dependency remediation.",
+        "passUnitTests": "All tests pass after dependency remediation."
+      },
+      "dependencies": [
+        "004-transform-msmq-to-servicebus",
+        "005-integrationTest"
+      ]
+    },
+    {
+      "type": "deployment",
+      "id": "007-deployment-azure-container-apps",
+      "description": "Containerize and deploy the modernized application to Azure Container Apps.",
+      "reason": "An Azure hosting target is required to complete the requested application migration.",
+      "requirements": "Deploy using an existing Azure Container Apps environment; infrastructure provisioning is outside this plan. Build and scan the container image and run staging smoke tests before any production rollout. Include /health and /ready endpoints, structured OpenTelemetry or Azure Monitor telemetry, graceful shutdown, and retry with exponential backoff and jitter for external calls. Use managed identity, Key Vault with RBAC for secrets, TLS 1.2+, private endpoints for data services, and approved regions. Name every resource using {env}-{app}-{service}-{resourcetype}; apply environment, owner, cost-center, workload, and migration-wave tags. Ensure no workload has a public IP; route any public ingress through an approved gateway. Configure centralized audit/diagnostic logging with 90-day online and one-year archive retention, and follow WAF/CIS Azure Foundations Benchmark requirements. Production rollout must avoid downtime and require an approval gate. Infrastructure resources and network policies must already satisfy the rulebook because their provisioning is out of scope.",
+      "skills": [
+        {
+          "name": "azcli-containerapp-deploy",
+          "location": "builtin"
+        }
+      ],
+      "targetAzureService": "azurecontainerapp",
+      "resourceStatus": "Use an existing/pre-provisioned Azure Container Apps environment and backing resources; no infrastructure provisioning is included.",
+      "deploymentTool": "bicep",
+      "dependencies": [
+        "005-integrationTest",
+        "006-security-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernizecontoso-plan-universe",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-10-28T22:59:34Z",
+    "version": "1.0"
+  }
+}
