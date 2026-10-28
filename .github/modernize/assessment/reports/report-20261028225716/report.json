@@ -1157,7 +1157,7 @@
     },
     "Database.0002": {
       "id": "Database.0002",
-      "description": "SQL database connection detected.\n\nEnsure the database is available/reachable on Azure.\n\nIf it is not, there are multiple ways you can move your data to Azure:\n    1. Migrate to Azure SQL Database.\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don\u2019t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
+      "description": "SQL database connection detected.\n\nEnsure the database is available/reachable on Azure.\n\nIf it is not, there are multiple ways you can move your data to Azure:\n    1. Migrate to Azure SQL Database.\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don’t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
       "title": "SQL database connection detected",
       "severity": "potential",
       "effort": 3,
@@ -1179,7 +1179,7 @@
     },
     "Identity.0002": {
       "id": "Identity.0002",
-      "description": "Your app is using windows authentication which is not supported on Azure App Service, Azure Container Apps and Azure Kubernetes Service.\n\nAzure App Service provides built-in authentication and authorization capabilities, so you can sign in users and access data by writing minimal or no code in your web app.\n\nFollow the link below for more information.\u0022",
+      "description": "Your app is using windows authentication which is not supported on Azure App Service, Azure Container Apps and Azure Kubernetes Service.\n\nAzure App Service provides built-in authentication and authorization capabilities, so you can sign in users and access data by writing minimal or no code in your web app.\n\nFollow the link below for more information.\"",
       "title": "Windows authentication detected",
       "severity": "mandatory",
       "effort": 3,
@@ -1276,5 +1276,105 @@
       ],
       "labels": []
     }
-  }
+  },
+  "security": [
+    {
+      "id": "CVE-2024-0056",
+      "title": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass",
+      "category": "CVE",
+      "severity": "mandatory",
+      "description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient SQL Data Provider Security Feature Bypass vulnerability.\n\nSeverity: HIGH\n\nAffected dependency: Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); affected versions are below 2.1.7.\n\nRecommended fix: Upgrade Microsoft.Data.SqlClient to 2.1.7 or later.",
+      "evidence": {
+        "files": [
+          "packages.config:14"
+        ],
+        "explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient SQL Data Provider Security Feature Bypass vulnerability.\n\nSeverity: HIGH\n\nAffected dependency: Microsoft.Data.SqlClient 2.1.4 (declared at packages.config:14); affected versions are below 2.1.7.\n\nRecommended fix: Upgrade Microsoft.Data.SqlClient to 2.1.7 or later."
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CWE-570",
+      "title": "Expression is Always False",
+      "category": "Code Quality",
+      "severity": "optional",
+      "description": "The product contains an expression that will always evaluate to false.",
+      "evidence": {
+        "files": [
+          "Controllers/CoursesController.cs"
+        ],
+        "explanation": "CoursesController.Details and Delete compare the result of LINQ Single() with null (lines 29-34 and 210-215). Single() returns a non-null element or throws when no element matches, so each subsequent course == null condition is unreachable and always false."
+      },
+      "storyPoint": 1
+    },
+    {
+      "id": "CWE-732",
+      "title": "Incorrect Permission Assignment for Critical Resource",
+      "category": "Credentials & Secrets",
+      "severity": "optional",
+      "description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "evidence": {
+        "files": [
+          "Services/NotificationService.cs"
+        ],
+        "explanation": "NotificationService grants MessageQueueAccessRights.FullControl to the Everyone principal when creating the notification queue (line 23), allowing unintended local actors to read or modify the queue contents."
+      },
+      "storyPoint": 5
+    },
+    {
+      "id": "CWE-22",
+      "title": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "evidence": {
+        "files": [
+          "Controllers/CoursesController.cs"
+        ],
+        "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the posted model (line 130), stores the value when no replacement upload is supplied (line 191), and later uses the persisted value as input to Server.MapPath before deleting a file (lines 170-175). The path is not constrained to the teaching-material upload directory, allowing relative traversal to resolve beyond the intended directory."
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-23",
+      "title": "Relative Path Traversal",
+      "category": "File & Path Security",
+      "severity": "optional",
+      "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "evidence": {
+        "files": [
+          "Controllers/CoursesController.cs"
+        ],
+        "explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the posted model (line 130) and persists it without path validation when the upload is empty (line 191). CoursesController.DeleteConfirmed passes that persisted value to Server.MapPath and deletes the resulting file if it exists (lines 227-235), without rejecting relative traversal segments such as .. ."
+      },
+      "storyPoint": 5
+    },
+    {
+      "id": "CWE-434",
+      "title": "Unrestricted Upload of File with Dangerous Type",
+      "category": "File & Path Security",
+      "severity": "mandatory",
+      "description": "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.",
+      "evidence": {
+        "files": [
+          "Controllers/CoursesController.cs"
+        ],
+        "explanation": "CoursesController.Create and Edit accept uploaded content after checking only the user-supplied filename extension and file size (lines 52-67 and 135-150). The file bytes are saved directly beneath the web application upload directory (lines 76-87 and 159-180); the content is not verified to be an image, so arbitrary content can be stored under an allowed image extension."
+      },
+      "storyPoint": 8
+    },
+    {
+      "id": "CWE-502",
+      "title": "Deserialization of Untrusted Data",
+      "category": "Injection Attacks",
+      "severity": "mandatory",
+      "description": "The product deserializes untrusted data without sufficiently ensuring that the resulting data will be valid.",
+      "evidence": {
+        "files": [
+          "Services/NotificationService.cs"
+        ],
+        "explanation": "NotificationService creates the private notification queue with FullControl granted to Everyone (lines 20-24), then ReceiveNotification converts a message body to a string and deserializes it into Notification using JsonConvert.DeserializeObject<Notification> (lines 70-76). The received queue content is not authenticated or validated before the resulting object is returned to callers."
+      },
+      "storyPoint": 13
+    }
+  ]
 }
