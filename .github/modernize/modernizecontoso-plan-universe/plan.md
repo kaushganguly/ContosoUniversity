@@ -31,7 +31,7 @@
 | App | From | To | Auth | Notes |
 |---|---|---|---|---|
 | Web | .NET 4.8 MVC 5 | .NET 10 | Managed identity | Azure Container Apps |
-| Data | SQL LocalDB | Azure SQL DB | Managed identity | Validate data and rollback |
+| Data | LocalDB | Azure SQL | Managed identity | Validate + rollback |
 | Queue | MSMQ | Service Bus | Managed identity | Preserve notification flow |
 
 ---
