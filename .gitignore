@@ -1,0 +1,11 @@
+## .NET build artifacts
+bin/
+obj/
+
+## IDE/user files
+.vs/
+*.user
+*.suo
+
+## Publish output
+publish/
