@@ -1,35 +1,27 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using System.Collections.Concurrent;
 using ContosoUniversity.Models;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    /// <summary>
+    /// Delivers entity-change notifications to subscribers (e.g. the admin dashboard).
+    /// </summary>
+    /// <remarks>
+    /// The original implementation used MSMQ (<c>System.Messaging</c>) as the transport.
+    /// <c>System.Messaging</c> is a Windows-only API with no .NET (Core) equivalent, so as part
+    /// of the migration to net10.0 (which must build and run cross-platform) the transport was
+    /// replaced with an in-process, thread-safe <see cref="ConcurrentQueue{T}"/>. The public
+    /// surface (<see cref="SendNotification(string, string, EntityOperation, string)"/>,
+    /// <see cref="ReceiveNotification"/>, <see cref="MarkAsRead"/>, <see cref="Dispose"/>) is
+    /// unchanged, so callers (controllers, views) require no further changes.
+    /// Registered as a singleton in <c>Program.cs</c> so the queue is shared across requests,
+    /// matching the original MSMQ queue's process-wide visibility.
+    /// </remarks>
+    public class NotificationService : IDisposable
     {
-        private readonly string _queuePath;
-        private readonly MessageQueue _queue;
-
-        public NotificationService()
-        {
-            // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
-            // Ensure the queue exists
-            if (!MessageQueue.Exists(_queuePath))
-            {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
-            }
-            else
-            {
-                _queue = new MessageQueue(_queuePath);
-            }
-            
-            // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
-        }
+        private readonly ConcurrentQueue<string> _queue = new ConcurrentQueue<string>();
 
         public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
         {
@@ -52,13 +44,7 @@ namespace ContosoUniversity.Services
                 };
 
                 var jsonMessage = JsonConvert.SerializeObject(notification);
-                var message = new Message(jsonMessage)
-                {
-                    Label = $"{entityType} {operation}",
-                    Priority = MessagePriority.Normal
-                };
-
-                _queue.Send(message);
+                _queue.Enqueue(jsonMessage);
             }
             catch (Exception ex)
             {
@@ -71,12 +57,11 @@ namespace ContosoUniversity.Services
         {
             try
             {
-                var message = _queue.Receive(TimeSpan.FromSeconds(1));
-                var jsonContent = message.Body.ToString();
-                return JsonConvert.DeserializeObject<Notification>(jsonContent);
-            }
-            catch (MessageQueueException ex) when (ex.MessageQueueErrorCode == MessageQueueErrorCode.IOTimeout)
-            {
+                if (_queue.TryDequeue(out var jsonContent))
+                {
+                    return JsonConvert.DeserializeObject<Notification>(jsonContent);
+                }
+
                 // No messages available
                 return null;
             }
@@ -95,8 +80,8 @@ namespace ContosoUniversity.Services
 
         private string GenerateMessage(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
-            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName) 
-                ? $"{entityType} '{entityDisplayName}'" 
+            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName)
+                ? $"{entityType} '{entityDisplayName}'"
                 : $"{entityType} (ID: {entityId})";
 
             switch (operation)
@@ -114,7 +99,8 @@ namespace ContosoUniversity.Services
 
         public void Dispose()
         {
-            _queue?.Dispose();
+            // ConcurrentQueue requires no disposal; kept for API compatibility with callers
+            // that still call notificationService.Dispose().
         }
     }
 }
