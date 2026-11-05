@@ -1,5 +1,6 @@
 using System;
-using System.Web.Mvc;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using ContosoUniversity.Services;
 using ContosoUniversity.Models;
 using ContosoUniversity.Data;
@@ -8,25 +9,26 @@ namespace ContosoUniversity.Controllers
 {
     public abstract class BaseController : Controller
     {
-        protected SchoolContext db;
-        protected NotificationService notificationService = new NotificationService();
+        protected readonly SchoolContext db;
+        protected readonly NotificationService notificationService;
 
-        public BaseController()
+        protected BaseController(SchoolContext db, NotificationService notificationService)
         {
-            db = SchoolContextFactory.Create();
+            this.db = db;
+            this.notificationService = notificationService;
         }
 
-        protected void SendEntityNotification(string entityType, string entityId, EntityOperation operation)
+        protected Task SendEntityNotificationAsync(string entityType, string entityId, EntityOperation operation)
         {
-            SendEntityNotification(entityType, entityId, null, operation);
+            return SendEntityNotificationAsync(entityType, entityId, null, operation);
         }
 
-        protected void SendEntityNotification(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
+        protected async Task SendEntityNotificationAsync(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
             try
             {
                 var userName = "System"; // No authentication, use System as default user
-                notificationService.SendNotification(entityType, entityId, entityDisplayName, operation, userName);
+                await notificationService.SendNotificationAsync(entityType, entityId, entityDisplayName, operation, userName);
             }
             catch (Exception ex)
             {
@@ -35,14 +37,8 @@ namespace ContosoUniversity.Controllers
             }
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db?.Dispose();
-                notificationService?.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+        // db and notificationService are DI-owned (scoped) services; the container
+        // disposes them at the end of the request scope, so no manual Dispose override
+        // is required here anymore (previously this class owned and disposed them itself).
     }
 }

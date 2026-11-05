@@ -1,42 +1,40 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using System.Threading.Tasks;
+using Azure.Messaging.ServiceBus;
 using ContosoUniversity.Models;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    /// <summary>
+    /// Sends and receives entity-change notifications via Azure Service Bus.
+    /// Replaces the original MSMQ-based implementation (System.Messaging.MessageQueue),
+    /// which is Windows-only and unsupported on .NET 10 / ASP.NET Core.
+    /// Registered as a scoped service; ServiceBusClient (injected) is a singleton
+    /// owning the underlying connection, while the sender/receiver pair created
+    /// here are scoped to the queue configured in "ServiceBus:QueueName".
+    /// </summary>
+    public class NotificationService : IAsyncDisposable
     {
-        private readonly string _queuePath;
-        private readonly MessageQueue _queue;
+        private readonly ServiceBusSender _sender;
+        private readonly ServiceBusReceiver _receiver;
 
-        public NotificationService()
+        public NotificationService(ServiceBusClient client, IConfiguration configuration)
         {
-            // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
-            // Ensure the queue exists
-            if (!MessageQueue.Exists(_queuePath))
-            {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
-            }
-            else
-            {
-                _queue = new MessageQueue(_queuePath);
-            }
-            
-            // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
+            var queueName = configuration["ServiceBus:QueueName"]
+                ?? throw new InvalidOperationException("Configuration value 'ServiceBus:QueueName' is required.");
+
+            _sender = client.CreateSender(queueName);
+            _receiver = client.CreateReceiver(queueName);
         }
 
-        public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
+        public Task SendNotificationAsync(string entityType, string entityId, EntityOperation operation, string userName = null)
         {
-            SendNotification(entityType, entityId, null, operation, userName);
+            return SendNotificationAsync(entityType, entityId, null, operation, userName);
         }
 
-        public void SendNotification(string entityType, string entityId, string entityDisplayName, EntityOperation operation, string userName = null)
+        public async Task SendNotificationAsync(string entityType, string entityId, string entityDisplayName, EntityOperation operation, string userName = null)
         {
             try
             {
@@ -52,13 +50,12 @@ namespace ContosoUniversity.Services
                 };
 
                 var jsonMessage = JsonConvert.SerializeObject(notification);
-                var message = new Message(jsonMessage)
+                var message = new ServiceBusMessage(jsonMessage)
                 {
-                    Label = $"{entityType} {operation}",
-                    Priority = MessagePriority.Normal
+                    Subject = $"{entityType} {operation}"
                 };
 
-                _queue.Send(message);
+                await _sender.SendMessageAsync(message);
             }
             catch (Exception ex)
             {
@@ -67,18 +64,21 @@ namespace ContosoUniversity.Services
             }
         }
 
-        public Notification ReceiveNotification()
+        public async Task<Notification> ReceiveNotificationAsync()
         {
             try
             {
-                var message = _queue.Receive(TimeSpan.FromSeconds(1));
+                var message = await _receiver.ReceiveMessageAsync(TimeSpan.FromSeconds(1));
+                if (message == null)
+                {
+                    // No messages available
+                    return null;
+                }
+
                 var jsonContent = message.Body.ToString();
-                return JsonConvert.DeserializeObject<Notification>(jsonContent);
-            }
-            catch (MessageQueueException ex) when (ex.MessageQueueErrorCode == MessageQueueErrorCode.IOTimeout)
-            {
-                // No messages available
-                return null;
+                var notification = JsonConvert.DeserializeObject<Notification>(jsonContent);
+                await _receiver.CompleteMessageAsync(message);
+                return notification;
             }
             catch (Exception ex)
             {
@@ -87,16 +87,17 @@ namespace ContosoUniversity.Services
             }
         }
 
-        public void MarkAsRead(int notificationId)
+        public Task MarkAsReadAsync(int notificationId)
         {
             // In a real implementation, you might want to store notifications in database as well
             // for persistence and tracking read status
+            return Task.CompletedTask;
         }
 
         private string GenerateMessage(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
-            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName) 
-                ? $"{entityType} '{entityDisplayName}'" 
+            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName)
+                ? $"{entityType} '{entityDisplayName}'"
                 : $"{entityType} (ID: {entityId})";
 
             switch (operation)
@@ -112,9 +113,10 @@ namespace ContosoUniversity.Services
             }
         }
 
-        public void Dispose()
+        public async ValueTask DisposeAsync()
         {
-            _queue?.Dispose();
+            await _sender.DisposeAsync();
+            await _receiver.DisposeAsync();
         }
     }
 }

@@ -1,27 +1,34 @@
 using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
-using ContosoUniversity.Services;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using ContosoUniversity.Data;
 using ContosoUniversity.Models;
+using ContosoUniversity.Services;
 
 namespace ContosoUniversity.Controllers
 {
     public class NotificationsController : BaseController
     {
+        public NotificationsController(SchoolContext db, NotificationService notificationService)
+            : base(db, notificationService)
+        {
+        }
+
         // GET: api/notifications - Get pending notifications for admin
         [HttpGet]
-        public JsonResult GetNotifications()
+        public async Task<JsonResult> GetNotifications()
         {
             var notifications = new List<Notification>();
-            
+
             try
             {
                 // Read all available notifications from the queue
                 Notification notification;
-                while ((notification = notificationService.ReceiveNotification()) != null)
+                while ((notification = await notificationService.ReceiveNotificationAsync()) != null)
                 {
                     notifications.Add(notification);
-                    
+
                     // Limit to prevent overwhelming the UI
                     if (notifications.Count >= 10)
                         break;
@@ -30,23 +37,24 @@ namespace ContosoUniversity.Controllers
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error retrieving notifications: {ex.Message}");
-                return Json(new { success = false, message = "Error retrieving notifications" }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Error retrieving notifications" });
             }
 
-            return Json(new { 
-                success = true, 
+            return Json(new
+            {
+                success = true,
                 notifications = notifications,
-                count = notifications.Count 
-            }, JsonRequestBehavior.AllowGet);
+                count = notifications.Count
+            });
         }
 
         // POST: api/notifications/mark-read
         [HttpPost]
-        public JsonResult MarkAsRead(int id)
+        public async Task<JsonResult> MarkAsRead(int id)
         {
             try
             {
-                notificationService.MarkAsRead(id);
+                await notificationService.MarkAsReadAsync(id);
                 return Json(new { success = true });
             }
             catch (Exception ex)
