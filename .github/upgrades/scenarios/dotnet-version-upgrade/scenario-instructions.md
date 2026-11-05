@@ -96,3 +96,24 @@ subsequent tasks will use it normally.
 
 - Target framework confirmed as net10.0 per explicit user request (TaskId 001-upgrade-dotnet-to-net10). No alternate framework versions considered.
 - Note: MSBuild evaluation of the legacy .csproj currently fails on this Linux build agent because `Microsoft.WebApplication.targets` (a Visual Studio-only target, `$(VSToolsPath)/WebApplications/Microsoft.WebApplication.targets`) is not present. This is expected on non-Windows / non-VS agents for legacy web app project format. The SDK-style conversion step removes this dependency; proceed directly to SDK-style conversion as part of execution rather than blocking on this tool error.
+- **Wire-Contract Gate outcome** (task 03, `migrating-webapi-odata` skill prerequisite):
+  `NotificationsController`'s two JSON endpoints (`GetNotifications`, `MarkAsRead`) were
+  evaluated and found **NOT APPLICABLE** — their only consumer is same-repo
+  `Scripts/notifications.js` (migrated to `wwwroot/js/notifications.js` in the same
+  task), not an external/independently-versioned client. Full evidence recorded in
+  `.github/upgrades/wire-compatibility.md`. As defense-in-depth, the original PascalCase
+  JSON field casing was still preserved via `JsonSerializerOptions.PropertyNamingPolicy
+  = null` in `Program.cs`, so the unmodified `notifications.js` keeps working under
+  ASP.NET Core's `System.Text.Json` (whose default is camelCase, unlike MVC5's
+  `JavaScriptSerializer`).
+- **MSMQ → Azure Service Bus decision** (task 03): `Services/NotificationService.cs`
+  used `System.Messaging.MessageQueue` (MSMQ), which has no supported equivalent on
+  .NET 10 (Windows-only legacy API, not a cross-platform/Linux-only limitation — there
+  is no modern `System.Messaging` package at all). Followed the repository's
+  `migrate-msmq-to-azure-service-bus` skill: rewrote the service on
+  `Azure.Messaging.ServiceBus` + `Azure.Identity` (`DefaultAzureCredential`), a single
+  queue, no Event Hubs/Event Grid/Storage Queues. `ServiceBus:Namespace` is currently an
+  unset/placeholder config value — the feature will not function at runtime until a
+  real Azure Service Bus namespace is provisioned and the app identity is granted
+  **Azure Service Bus Data Sender/Receiver** (infrastructure/provisioning step, out of
+  this code-upgrade task's scope).
