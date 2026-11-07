@@ -1,34 +1,30 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using System.Threading.Channels;
 using ContosoUniversity.Models;
-using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    /// <summary>
+    /// In-process notification delivery service.
+    /// Replaces the legacy MSMQ (System.Messaging) implementation, which has no
+    /// supported equivalent on .NET 10 / cross-platform. Behaviorally equivalent
+    /// single-process producer/consumer queue using System.Threading.Channels.
+    /// Registered as a singleton so all controllers (producers) and the
+    /// NotificationsController polling endpoint (consumer) share the same queue.
+    /// </summary>
+    public class NotificationService : IDisposable
     {
-        private readonly string _queuePath;
-        private readonly MessageQueue _queue;
+        private readonly Channel<Notification> _channel;
 
         public NotificationService()
         {
-            // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
-            // Ensure the queue exists
-            if (!MessageQueue.Exists(_queuePath))
+            // Unbounded channel mirrors MSMQ's store-and-forward semantics closely enough
+            // for this single-process, best-effort admin notification feature.
+            _channel = Channel.CreateUnbounded<Notification>(new UnboundedChannelOptions
             {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
-            }
-            else
-            {
-                _queue = new MessageQueue(_queuePath);
-            }
-            
-            // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
+                SingleReader = false,
+                SingleWriter = false,
+            });
         }
 
         public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
@@ -51,14 +47,10 @@ namespace ContosoUniversity.Services
                     IsRead = false
                 };
 
-                var jsonMessage = JsonConvert.SerializeObject(notification);
-                var message = new Message(jsonMessage)
+                if (!_channel.Writer.TryWrite(notification))
                 {
-                    Label = $"{entityType} {operation}",
-                    Priority = MessagePriority.Normal
-                };
-
-                _queue.Send(message);
+                    System.Diagnostics.Debug.WriteLine("Failed to enqueue notification: channel writer rejected the item.");
+                }
             }
             catch (Exception ex)
             {
@@ -71,12 +63,11 @@ namespace ContosoUniversity.Services
         {
             try
             {
-                var message = _queue.Receive(TimeSpan.FromSeconds(1));
-                var jsonContent = message.Body.ToString();
-                return JsonConvert.DeserializeObject<Notification>(jsonContent);
-            }
-            catch (MessageQueueException ex) when (ex.MessageQueueErrorCode == MessageQueueErrorCode.IOTimeout)
-            {
+                if (_channel.Reader.TryRead(out var notification))
+                {
+                    return notification;
+                }
+
                 // No messages available
                 return null;
             }
@@ -95,8 +86,8 @@ namespace ContosoUniversity.Services
 
         private string GenerateMessage(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
-            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName) 
-                ? $"{entityType} '{entityDisplayName}'" 
+            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName)
+                ? $"{entityType} '{entityDisplayName}'"
                 : $"{entityType} (ID: {entityId})";
 
             switch (operation)
@@ -114,7 +105,7 @@ namespace ContosoUniversity.Services
 
         public void Dispose()
         {
-            _queue?.Dispose();
+            _channel.Writer.TryComplete();
         }
     }
 }

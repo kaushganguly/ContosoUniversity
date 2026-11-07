@@ -1,0 +1,15 @@
+## .NET build artifacts
+bin/
+obj/
+*.user
+
+## Visual Studio / Rider cache
+.vs/
+.idea/
+
+## Uploaded user content
+wwwroot/Uploads/*
+!wwwroot/Uploads/.gitkeep
+
+## Logs
+*.log
