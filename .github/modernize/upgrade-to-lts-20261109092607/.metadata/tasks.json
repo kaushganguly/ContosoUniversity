@@ -1,0 +1,36 @@
+{
+  "$schema": "tasks-schema.json",
+  "description": ".NET version upgrade plan from .NET Framework 4.8 to .NET 10.0",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-to-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10.0",
+      "reason": ".NET Framework 4.8 is a legacy, non-SDK-style ASP.NET MVC 5 application that no longer receives feature updates and does not have full compatibility with modern Azure SDKs and NuGet packages. The project also references Entity Framework Core 3.1.32, which is end-of-life and unsupported. Upgrading to .NET 10.0 LTS provides long-term support, improved performance, modern tooling, and full Azure SDK compatibility.",
+      "requirements": "Upgrade the ContosoUniversity project from .NET Framework 4.8 to .NET 10.0, including SDK-style project file conversion, target framework update, migration from ASP.NET MVC 5 to ASP.NET Core MVC, NuGet dependency updates (including Entity Framework Core), configuration system migration, and general API compatibility fixes across controllers, models, data access, and services.",
+      "environmentConfiguration": null,
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true",
+        "securityComplianceCheck": "true"
+      },
+      "status": "success",
+      "summary": "Upgraded ContosoUniversity from .NET Framework 4.8 (ASP.NET MVC 5, old-style csproj) to .NET 10.0 (ASP.NET Core MVC, SDK-style project). Converted project to SDK-style, replaced Global.asax/App_Start/Web.config with Program.cs \u002B appsettings.json, ported controllers to Microsoft.AspNetCore.Mvc with constructor DI, migrated static assets to wwwroot, replaced bundling with static tags, rewrote EF Core design-time factory, upgraded EF Core to 10.0.14, Microsoft.Data.SqlClient to 7.1.1, Newtonsoft.Json to 13.0.4, and patched vulnerable transitive packages. Solution builds with 0 errors/0 warnings; no existing unit test projects were found (passUnitTests vacuously true); dotnet list package --vulnerable reports clean.",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "generateNewUnitTests": false,
+        "passUnitTests": "true",
+        "securityComplianceCheck": true
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "upgrade-to-lts",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-11-09T09:26:35.000Z",
+    "version": "1.0"
+  }
+}
