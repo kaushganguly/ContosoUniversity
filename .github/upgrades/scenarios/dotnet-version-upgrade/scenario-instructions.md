@@ -80,3 +80,46 @@ Upgrade ContosoUniversity from .NET Framework 4.8 to .NET 10.0, including:
   installed SDK version, so MSBuild can evaluate the legacy project. This is a machine-local,
   non-repo workaround (not committed) — required only until the project is converted to
   SDK-style project format (which removes the `Microsoft.WebApplication.targets` import).
+
+## Execution Log / Final Status
+
+### MCP Task Tracking Limitation
+- `AppModUpgrade-start_task` failed on every attempt (for `01-sdk-style-conversion`,
+  re-checked again after Task 02 completion) with: "plan.md exists but could not be parsed
+  into tasks" — a backend plan-parser error independent of plan.md's actual content/format
+  (plan.md was authored per the `plan-generation` skill template and never modified in
+  response to this error, per the tool's own guidance).
+- Workaround: executed all tasks directly (file edits, builds, commits) using `plan.md`/
+  `tasks.md` as the authoritative source of truth, and updated `tasks.md` manually after
+  each task completed since `complete_task` could not be reached without a successful
+  `start_task` call first.
+
+### Task 01 — SDK-style conversion (net48): ✅ Done — commit `669552b`
+### Task 02 — net10.0 + ASP.NET Core MVC migration: ✅ Done — commit `34a4187`
+- `dotnet build` succeeds solution-wide: 0 Warning(s), 0 Error(s)
+- `dotnet publish -c Release` succeeds cleanly
+- Deviation from plan.md: `Antlr` was removed outright rather than replaced with `Antlr4`
+  (confirmed via repo-wide grep that nothing consumes it — it was dead/unused scaffolding,
+  same for `WebGrease` and `Microsoft.Identity.Client`)
+- Discovered ASP.NET Core ships a built-in `Html.ActionLink` (`HtmlHelperLinkExtensions`)
+  with full signature compatibility with the old System.Web.Mvc API — no shim or view
+  changes were needed for ActionLink call sites (a custom shim was initially written, then
+  removed after it caused CS0121 ambiguous-call errors against the native method)
+
+### Task 03 — Security & package compliance validation: ✅ Done
+- `dotnet list package --vulnerable --include-transitive` → no vulnerable packages
+- `dotnet list package --deprecated --include-transitive` → no deprecated packages
+- `dotnet list package --outdated` → no updates available (all packages current)
+- Pinned `System.Drawing.Common` and `System.Security.Cryptography.Pkcs` to `10.0.14` to
+  override vulnerable transitive versions pulled in by `MSMQ.Messaging` →
+  `System.DirectoryServices` (this is what eliminated the NU1902/NU1903/NU1904 build warnings)
+- No remaining `System.Web`/`System.Messaging` code references (one benign explanatory code
+  comment mentions `System.Web.Mvc` JSON behavior for context, not a dependency)
+- `Microsoft.Data.SqlClient` confirmed at `7.1.1` (previously-flagged NU1903 vulnerability resolved)
+
+### Success Criteria Final Status
+- passBuild=true — ✅ verified (`dotnet build`/`dotnet publish` both succeed, 0 errors/0 warnings)
+- generateNewUnitTests=false — ✅ honored (no test projects created; none existed previously)
+- passUnitTests=true — ✅ vacuously satisfied (no test projects exist in the repository, before
+  or after migration)
+- securityComplianceCheck=true — ✅ verified (no vulnerable/deprecated/outdated packages)
