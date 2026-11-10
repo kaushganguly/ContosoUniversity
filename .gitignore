@@ -1,0 +1,7 @@
+## Build artifacts
+bin/
+obj/
+.vs/
+*.user
+
+## Upgrade workflow metadata (keep tracked, but ignore scratch)
