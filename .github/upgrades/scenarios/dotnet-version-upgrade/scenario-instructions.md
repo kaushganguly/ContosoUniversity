@@ -41,7 +41,34 @@
   web application project format requires for MSBuild evaluation. Installed the community
   `MSBuild.Microsoft.VisualStudio.Web.targets` 14.0.0.3 package's targets files into
   `/usr/share/dotnet/sdk/10.0.404/Microsoft/VisualStudio/v18.0/{WebApplications,Web}` to unblock
-  assessment/build tooling. This is a one-time environment fix, not a repo change.
+  assessment/build tooling. This is a one-time environment fix, not a repo change. Moot after
+  Task 03 — the project is now SDK-style targeting net10.0 and no longer uses the legacy ASP.NET
+  Web Application project type/targets at all.
+
+- **`Microsoft.Windows.Compatibility` does not include `System.Messaging`/MSMQ** (verified against
+  Microsoft Learn's documented package contents: CodeDom, Configuration, Directory Services,
+  Drawing, ODBC, Permissions, Ports, ACLs, WCF, Cryptography, EventLog, WMI, Performance Counters,
+  Registry, Runtime Caching, Windows Services — no messaging namespace). Substituted the actively
+  maintained community package **`Experimental.System.Messaging` 1.2.0** (namespace
+  `Experimental.System.Messaging`) in `Services/NotificationService.cs` to preserve MSMQ
+  functionality on .NET 10. Its `MessageQueue.SetPermissions` API differs from the Framework
+  version (`SetPermissions(string, MessageQueueAccessRights)` → two single-arg overloads instead;
+  reimplemented using `SetPermissions(MessageQueueAccessControlEntry)` to preserve the original
+  "grant Everyone full control" behavior).
+
+- **Task 03 (framework-to-core-migration) completed.** Full ASP.NET MVC 5 → ASP.NET Core MVC
+  migration on net10.0, SDK-style, 0 build warnings/errors. See
+  `tasks/03-framework-to-core-migration/progress-details.md` for the complete change log and
+  verification evidence. Runtime smoke-tested on Linux as far as the sandbox allows: Kestrel
+  hosting, static file middleware, routing/404 fallback, and DI/controller activation all verified
+  working. Two runtime paths remain genuinely untestable here and are **accepted, pre-existing,
+  not regressions**: (1) LocalDB (Windows/Visual Studio-only — the app's default connection string
+  has never been runnable on Linux), (2) MSMQ via `Experimental.System.Messaging` (Windows-only OS
+  feature — consistent with the confirmed Windows Native APIs option above). No known vulnerable
+  packages remain (`dotnet list package --vulnerable --include-transitive` reports none); the
+  `Microsoft.Data.SqlClient` CVE flagged in the assessment is fixed (2.1.4 → 7.1.1). No test
+  projects exist in the solution (confirmed via `discover_test_projects`), so
+  `passUnitTests=true`/`generateNewUnitTests=false` are satisfied vacuously as planned.
 
 ## Upgrade Options
 
@@ -54,7 +81,7 @@
 ### Compatibility
 - Unsupported Packages: Resolve Inline (1 package without known replacement: Microsoft.AspNet.Web.Optimization)
 - System.Web Adapters: Direct Migration to ASP.NET Core APIs
-- Windows Native APIs: Windows Compatibility Pack (System.Messaging/MSMQ usage in NotificationService; app already Windows/MSMQ-dependent, no cross-platform requirement stated)
+- Windows Native APIs: Windows Compatibility Pack (System.Messaging/MSMQ usage in NotificationService; app already Windows/MSMQ-dependent, no cross-platform requirement stated) — **amended during execution, see Decisions below: `Microsoft.Windows.Compatibility` does not cover MSMQ; used `Experimental.System.Messaging` instead.**
 
 ### Modernization
 - Assembly Binding Redirects: Remove Binding Redirects

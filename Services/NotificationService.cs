@@ -1,26 +1,31 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using Experimental.System.Messaging;
+using Microsoft.Extensions.Configuration;
 using ContosoUniversity.Models;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    public class NotificationService : IDisposable
     {
         private readonly string _queuePath;
         private readonly MessageQueue _queue;
 
-        public NotificationService()
+        public NotificationService(IConfiguration configuration)
         {
             // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
+            _queuePath = configuration["AppSettings:NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
             
             // Ensure the queue exists
             if (!MessageQueue.Exists(_queuePath))
             {
                 _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
+
+                // Grant "Everyone" full control, equivalent to the .NET Framework
+                // _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl) call.
+                var everyoneFullControl = new MessageQueueAccessControlEntry(
+                    new Trustee("Everyone"), MessageQueueAccessRights.FullControl, AccessControlEntryType.Allow);
+                _queue.SetPermissions(everyoneFullControl);
             }
             else
             {
