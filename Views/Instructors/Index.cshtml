@@ -42,7 +42,7 @@
                 <td>
                     @if (item.OfficeAssignment != null)
                     {
-                        @item.OfficeAssignment.Location
+                        @item.OfficeAssignment!.Location
                     }
                 </td>
                 <td>
@@ -96,7 +96,7 @@
                     @item.Title
                 </td>
                 <td>
-                    @item.Department.Name
+                    @item.Department!.Name
                 </td>
             </tr>
         }
