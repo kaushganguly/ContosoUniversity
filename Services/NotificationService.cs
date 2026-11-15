@@ -1,34 +1,49 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using MSMQ.Messaging;
+using System.Threading;
 using ContosoUniversity.Models;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
-    public class NotificationService
+    // NOTE: System.Messaging (MSMQ) is only available on Windows, via the Microsoft.Windows.Compatibility package.
+    // Migrating this queue to Azure Service Bus is a recommended future improvement to make the
+    // application cross-platform.
+    public class NotificationService : IDisposable
     {
         private readonly string _queuePath;
-        private readonly MessageQueue _queue;
+        private readonly Lazy<MessageQueue> _lazyQueue;
 
-        public NotificationService()
+        public NotificationService(IConfiguration configuration)
         {
             // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
+            _queuePath = configuration["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
+
+            // The queue is created/opened on first use so the application can still start where MSMQ is unavailable
+            _lazyQueue = new Lazy<MessageQueue>(CreateQueue, LazyThreadSafetyMode.PublicationOnly);
+        }
+
+        private MessageQueue _queue => _lazyQueue.Value;
+
+        private MessageQueue CreateQueue()
+        {
+            MessageQueue queue;
+
             // Ensure the queue exists
             if (!MessageQueue.Exists(_queuePath))
             {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
+                queue = MessageQueue.Create(_queuePath);
+                queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
             }
             else
             {
-                _queue = new MessageQueue(_queuePath);
+                queue = new MessageQueue(_queuePath);
             }
-            
+
             // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
+            queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
+            return queue;
         }
 
         public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
@@ -114,7 +129,10 @@ namespace ContosoUniversity.Services
 
         public void Dispose()
         {
-            _queue?.Dispose();
+            if (_lazyQueue.IsValueCreated)
+            {
+                _lazyQueue.Value.Dispose();
+            }
         }
     }
 }

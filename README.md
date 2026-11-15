@@ -1,53 +1,49 @@
-# Contoso University - .NET Framework 4.8
+# Contoso University - ASP.NET Core (.NET 10)
 
-This project is a ASP.NET MVC 5 targeting .NET Framework 4.8.
+This project is an ASP.NET Core MVC application targeting .NET 10 (upgraded from ASP.NET MVC 5 / .NET Framework 4.8).
 
 ## Project Overview
 
 ### Framework
-- ASP.NET MVC 5 (.NET Framework 4.8)
+- ASP.NET Core MVC (.NET 10)
 
 ### Database Access: Entity Framework
-- Entity Framework Core 3.1.32
+- Entity Framework Core 10.0
 
 ### Project Structure
 ```
 ContosoUniversity/
-├── App_Start/              # Application startup configuration
 ├── Controllers/            # MVC Controllers
 ├── Data/                   # Entity Framework context and initializer
 ├── Models/                 # Data models and view models
+├── Services/               # Application services (MSMQ notifications)
 ├── Views/                  # Razor views
-├── Content/                # CSS and other content
-├── Scripts/                # JavaScript files
-├── Properties/             # Assembly properties
-├── Global.asax             # Application global events
-├── Web.config              # Configuration file
-└── packages.config         # NuGet packages
+├── wwwroot/                # Static files (css, js, Uploads)
+├── Program.cs              # Application startup (DI, middleware, routing)
+└── appsettings.json        # Configuration file
 ```
 
 ## Database Configuration
 
-The application uses SQL Server LocalDB with the following connection string in `Web.config`:
-```xml
-  <connectionStrings>
-    <add name="DefaultConnection" connectionString="Data Source=(LocalDb)\MSSQLLocalDB;Initial Catalog=ContosoUniversityNoAuthEFCore;Integrated Security=True;MultipleActiveResultSets=True" />
-  </connectionStrings>
+The application uses SQL Server LocalDB with the following connection string in `appsettings.json`:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Data Source=(LocalDb)\\MSSQLLocalDB;Initial Catalog=ContosoUniversityNoAuthEFCore;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True"
+}
 ```
 
 ## Running the Application
 
 1. **Prerequisites**:
-   - Visual Studio 2019 or later
-   - IIS Express
+   - .NET 10 SDK
+   - Windows (MSMQ and LocalDB are Windows-only)
    - SQL Server LocalDB
    - Microsoft Message Queue (MSMQ) Server enabled
 
 2. **Setup**:
-   - Open the project in Visual Studio
-   - Restore NuGet packages
-   - Build the solution
-   - Run using IIS Express
+   - `dotnet restore`
+   - `dotnet build`
+   - `dotnet run`
 
 ## Features
 
