@@ -40,12 +40,12 @@ The notification system uses **Microsoft Message Queuing (MSMQ)** as the underly
 
 ## Configuration
 
-The notification system is configured in `Web.config`:
+The notification system is configured in `appsettings.json`:
 
-```xml
-<appSettings>
-    <add key="NotificationQueuePath" value=".\Private$\ContosoUniversityNotifications"/>
-</appSettings>
+```json
+{
+  "NotificationQueuePath": ".\\Private$\\ContosoUniversityNotifications"
+}
 ```
 
 ## Queue Details
