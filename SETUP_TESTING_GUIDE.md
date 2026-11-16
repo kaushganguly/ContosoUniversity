@@ -94,7 +94,7 @@
 
 ## Configuration Notes
 
-- **Queue Path**: Configured in Web.config as `.\Private$\ContosoUniversityNotifications`
+- **Queue Path**: Configured in appsettings.json (`NotificationQueuePath`) as `.\Private$\ContosoUniversityNotifications`
 - **Polling Interval**: JavaScript checks for new notifications every 5 seconds
 - **Auto-dismiss**: Notifications automatically disappear after 1 minute (60 seconds)
 - **Max Notifications**: Maximum of 5 notifications shown simultaneously
