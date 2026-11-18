@@ -42,14 +42,14 @@
                 <td>
                     @if (item.OfficeAssignment != null)
                     {
-                        @item.OfficeAssignment.Location
+                        @item.OfficeAssignment!.Location
                     }
                 </td>
                 <td>
                     @{
                         foreach (var course in item.CourseAssignments)
                         {
-                            @course.Course.CourseID @:  @course.Course.Title <br />
+                            @course.Course!.CourseID @:  @course.Course.Title <br />
                         }
                     }
                 </td>
@@ -96,7 +96,7 @@
                     @item.Title
                 </td>
                 <td>
-                    @item.Department.Name
+                    @item.Department!.Name
                 </td>
             </tr>
         }
@@ -117,7 +117,7 @@
         {
             <tr>
                 <td>
-                    @item.Student.FullName
+                    @item.Student!.FullName
                 </td>
                 <td>
                     @Html.DisplayFor(modelItem => item.Grade)
