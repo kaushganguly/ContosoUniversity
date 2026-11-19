@@ -1,0 +1,224 @@
+{
+  "input_name": "CWE - Code Quality",
+  "analysis_method": "LLM",
+  "execution_time_seconds": 120,
+  "status": "success",
+  "timestamp": "2026-11-19T11:49:00.9862604Z",
+  "result": {
+    "finding": "Assessed 16 CWE rules in Code Quality: 0 FOUND, 16 NOT_FOUND",
+    "evidence": [
+      "Scanned source for unsafe initialization, conditions, numeric conversions, loops, resource lifetime, memory allocation, and data access patterns"
+    ],
+    "values": [
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-130",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product parses a formatted message or structure, but it does not handle or incorrectly handles a length field that is inconsistent with the actual length of the associated data.",
+        "severity": "potential",
+        "name": "Improper Handling of Length Parameter Inconsistency",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-456",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product does not initialize critical variables, which causes the execution environment to use unexpected values.",
+        "severity": "potential",
+        "name": "Missing Initialization of a Variable",
+        "storyPoint": 2
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-457",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+        "severity": "potential",
+        "name": "Use of Uninitialized Variable",
+        "storyPoint": 2
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-477",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The code uses deprecated or obsolete functions, which suggests that the code has not been actively reviewed or maintained.",
+        "severity": "optional",
+        "name": "Use of Obsolete Function",
+        "storyPoint": 1
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-570",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product contains an expression that will always evaluate to false.",
+        "severity": "optional",
+        "name": "Expression is Always False",
+        "storyPoint": 1
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-571",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product contains an expression that will always evaluate to true.",
+        "severity": "optional",
+        "name": "Expression is Always True",
+        "storyPoint": 1
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-606",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product does not properly check inputs that are used for loop conditions, potentially leading to a denial of service or other consequences because of excessive looping.",
+        "severity": "potential",
+        "name": "Unchecked Input for Loop Condition",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-665",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.",
+        "severity": "potential",
+        "name": "Improper Initialization",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-681",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "When converting from one data type to another, such as long to integer, data can be omitted or translated in a way that produces unexpected values. If the resulting values are used in a sensitive context, then dangerous behaviors may occur.",
+        "severity": "potential",
+        "name": "Incorrect Conversion between Numeric Types",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-682",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product performs a calculation that generates incorrect or unintended results that are later used in security-critical decisions or resource management.",
+        "severity": "potential",
+        "name": "Incorrect Calculation",
+        "storyPoint": 5
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-772",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+        "severity": "potential",
+        "name": "Missing Release of Resource after Effective Lifetime",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-775",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product does not release a file descriptor or handle after its effective lifetime has ended, i.e., after the file descriptor/handle is no longer needed.",
+        "severity": "potential",
+        "name": "Missing Release of File Descriptor or Handle after Effective Lifetime",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-783",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product uses an expression in which operator precedence causes incorrect logic to be used.",
+        "severity": "optional",
+        "name": "Operator Precedence Logic Error",
+        "storyPoint": 1
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-789",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product allocates memory based on an untrusted, large size value, but it does not ensure that the size is within expected limits, allowing arbitrary amounts of memory to be allocated.",
+        "severity": "potential",
+        "name": "Memory Allocation with Excessive Size Value",
+        "storyPoint": 5
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-835",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product contains an iteration or loop with an exit condition that cannot be reached, i.e., an infinite loop.",
+        "severity": "potential",
+        "name": "Loop with Unreachable Exit Condition ('Infinite Loop')",
+        "storyPoint": 3
+      },
+      {
+        "status": "NOT_FOUND",
+        "id": "CWE-1057",
+        "category": "Code Quality",
+        "evidence": {
+          "files": [],
+          "explanation": ""
+        },
+        "description": "The product uses a dedicated, central data manager component as required by design, but it contains code that performs data-access operations that do not use this data manager.",
+        "severity": "potential",
+        "name": "Data Access Operations Outside of Expected Data Manager Component",
+        "storyPoint": 5
+      }
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "CweFindings": [
+    {
+      "StoryPoint": 5,
+      "Id": "CWE-732",
+      "Explanation": "NotificationService constructor creates the MSMQ queue and assigns MessageQueueAccessRights.FullControl to Everyone (line 23), allowing all local users to modify the security-critical notification queue.",
+      "Name": "Incorrect Permission Assignment for Critical Resource",
+      "Description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "Category": "Credentials & Secrets",
+      "Files": [
+        "Services/NotificationService.cs"
+      ],
+      "Severity": "optional"
+    },
+    {
+      "StoryPoint": 8,
+      "Id": "CWE-22",
+      "Explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request (line 130), persists it when no upload replaces it (lines 191-192), and DeleteConfirmed maps that value and deletes the resulting file (lines 227-234). The path is not constrained to Uploads/TeachingMaterials, allowing a supplied virtual path to address files outside that intended directory.",
+      "Name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+      "Description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "Category": "File & Path Security",
+      "Files": [
+        "Controllers/CoursesController.cs"
+      ],
+      "Severity": "optional"
+    },
+    {
+      "StoryPoint": 5,
+      "Id": "CWE-23",
+      "Explanation": "CoursesController.Edit binds and persists the caller-controlled TeachingMaterialImagePath (lines 130, 191-192); DeleteConfirmed passes it directly to Server.MapPath and File.Delete (lines 229-234). Relative traversal segments are not rejected or checked against the TeachingMaterials directory before deletion.",
+      "Name": "Relative Path Traversal",
+      "Description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "Category": "File & Path Security",
+      "Files": [
+        "Controllers/CoursesController.cs"
+      ],
+      "Severity": "optional"
+    }
+  ],
+  "ProjectPath": ".",
+  "CveFindings": [
+    {
+      "StoryPoint": 1,
+      "Id": "CVE-2024-0056",
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): SQL Data Provider Security Feature Bypass. Severity: HIGH. Microsoft.Data.SqlClient 2.1.4 is affected by the vulnerable version range below 2.1.7. Recommended fix: upgrade to 2.1.7 or a later patched version.",
+      "Name": "Microsoft.Data.SqlClient SQL Data Provider Security Feature Bypass",
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): SQL Data Provider Security Feature Bypass. Severity: HIGH. Microsoft.Data.SqlClient 2.1.4 is affected by the vulnerable version range below 2.1.7. Recommended fix: upgrade to 2.1.7 or a later patched version.",
+      "Category": "CVE",
+      "Files": [
+        "packages.config:14"
+      ],
+      "Severity": "mandatory"
+    }
+  ],
+  "GeneratedAt": "2026-11-19T11:50:23.3340335Z",
+  "Summary": {
+    "RulesPassed": 56,
+    "CweCount": 3,
+    "TotalFindings": 4,
+    "BySeverity": {
+      "mandatory": 1,
+      "potential": 0,
+      "optional": 3
+    },
+    "ByCategory": {
+      "CVE": 1,
+      "Credentials & Secrets": 1,
+      "File & Path Security": 2
+    },
+    "CveCount": 1,
+    "TotalRulesAssessed": 59
+  }
+}
