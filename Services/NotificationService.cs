@@ -1,34 +1,41 @@
 using System;
-using System.Messaging;
-using System.Configuration;
+using System.Collections.Concurrent;
 using ContosoUniversity.Models;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace ContosoUniversity.Services
 {
+    // NOTE: The original implementation used Windows-only MSMQ (System.Messaging) to deliver
+    // entity-change notifications via a "Private$\..." queue. System.Messaging has no .NET
+    // (Core/5+) equivalent and is not available on .NET 10 or on non-Windows hosts, so a full
+    // MSMQ -> ASP.NET Core migration is out of scope for this in-place web framework upgrade
+    // (see .github/skills/migrate-msmq-to-azure-service-bus for a follow-up migration path,
+    // e.g. to Azure Service Bus).
+    //
+    // To keep the public surface area and behavior of the notification feature working end to
+    // end (NotificationsController polls this service), MSMQ has been replaced here with a
+    // simple in-process, in-memory queue plus structured logging. This preserves compile-time
+    // compatibility and runtime behavior for a single-instance deployment, but it is NOT durable
+    // across process restarts and does NOT work across multiple server instances. Replace this
+    // stub with a real message broker (e.g. Azure Service Bus) before using this in production.
     public class NotificationService
     {
         private readonly string _queuePath;
-        private readonly MessageQueue _queue;
+        private readonly ILogger<NotificationService> _logger;
+        private readonly ConcurrentQueue<Notification> _queue = new ConcurrentQueue<Notification>();
 
-        public NotificationService()
+        public NotificationService(IConfiguration configuration, ILogger<NotificationService> logger)
         {
-            // Get queue path from configuration or use default
-            _queuePath = ConfigurationManager.AppSettings["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
-            
-            // Ensure the queue exists
-            if (!MessageQueue.Exists(_queuePath))
-            {
-                _queue = MessageQueue.Create(_queuePath);
-                _queue.SetPermissions("Everyone", MessageQueueAccessRights.FullControl);
-            }
-            else
-            {
-                _queue = new MessageQueue(_queuePath);
-            }
-            
-            // Configure queue formatter
-            _queue.Formatter = new XmlMessageFormatter(new Type[] { typeof(string) });
+            _logger = logger;
+
+            // Retained for informational/logging purposes only; no real MSMQ queue is created.
+            _queuePath = configuration["NotificationQueuePath"] ?? @".\Private$\ContosoUniversityNotifications";
+
+            _logger.LogInformation(
+                "NotificationService started using an in-memory stub (MSMQ is unavailable on .NET 10). " +
+                "Configured (unused) queue path: {QueuePath}", _queuePath);
         }
 
         public void SendNotification(string entityType, string entityId, EntityOperation operation, string userName = null)
@@ -51,19 +58,17 @@ namespace ContosoUniversity.Services
                     IsRead = false
                 };
 
+                // Serialized with Newtonsoft.Json to mirror the original wire format; the value is
+                // only used for logging here since there is no real queue transport anymore.
                 var jsonMessage = JsonConvert.SerializeObject(notification);
-                var message = new Message(jsonMessage)
-                {
-                    Label = $"{entityType} {operation}",
-                    Priority = MessagePriority.Normal
-                };
+                _logger.LogDebug("Notification enqueued: {JsonMessage}", jsonMessage);
 
-                _queue.Send(message);
+                _queue.Enqueue(notification);
             }
             catch (Exception ex)
             {
                 // Log error but don't break the main operation
-                System.Diagnostics.Debug.WriteLine($"Failed to send notification: {ex.Message}");
+                _logger.LogError(ex, "Failed to send notification: {Message}", ex.Message);
             }
         }
 
@@ -71,18 +76,11 @@ namespace ContosoUniversity.Services
         {
             try
             {
-                var message = _queue.Receive(TimeSpan.FromSeconds(1));
-                var jsonContent = message.Body.ToString();
-                return JsonConvert.DeserializeObject<Notification>(jsonContent);
-            }
-            catch (MessageQueueException ex) when (ex.MessageQueueErrorCode == MessageQueueErrorCode.IOTimeout)
-            {
-                // No messages available
-                return null;
+                return _queue.TryDequeue(out var notification) ? notification : null;
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Failed to receive notification: {ex.Message}");
+                _logger.LogError(ex, "Failed to receive notification: {Message}", ex.Message);
                 return null;
             }
         }
@@ -95,8 +93,8 @@ namespace ContosoUniversity.Services
 
         private string GenerateMessage(string entityType, string entityId, string entityDisplayName, EntityOperation operation)
         {
-            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName) 
-                ? $"{entityType} '{entityDisplayName}'" 
+            var displayText = !string.IsNullOrWhiteSpace(entityDisplayName)
+                ? $"{entityType} '{entityDisplayName}'"
                 : $"{entityType} (ID: {entityId})";
 
             switch (operation)
@@ -114,7 +112,7 @@ namespace ContosoUniversity.Services
 
         public void Dispose()
         {
-            _queue?.Dispose();
+            // No unmanaged resources to release in the in-memory stub implementation.
         }
     }
 }

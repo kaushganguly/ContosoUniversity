@@ -88,10 +88,15 @@ SendEntityNotification("Student", student.ID.ToString(), EntityOperation.CREATE)
 
 ## System Requirements
 
-- Windows operating system (for MSMQ)
-- MSMQ feature enabled (Windows Features → Message Queuing)
-- .NET Framework 4.8
-- SQL Server (for Entity Framework)
+- .NET 10 (ASP.NET Core)
+- SQL Server (for Entity Framework Core)
+
+> **Migration note:** This project has been migrated to ASP.NET Core on .NET 10. MSMQ
+> (`System.Messaging`) has no .NET (Core/5+) equivalent and is Windows-only, so
+> `Services/NotificationService.cs` no longer uses a real MSMQ queue — it uses an in-memory,
+> in-process queue stub that preserves the same public API and UI behavior for a single server
+> instance. For a durable, multi-instance solution, replace the stub with a real broker such as
+> Azure Service Bus (see `.github/skills/migrate-msmq-to-azure-service-bus`).
 
 ## Testing the System
 

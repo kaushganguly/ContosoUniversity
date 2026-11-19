@@ -1,0 +1,13 @@
+## Build results
+bin/
+obj/
+
+## .NET / NuGet
+*.user
+*.suo
+
+## Visual Studio
+.vs/
+
+## OS
+.DS_Store

@@ -1,53 +1,48 @@
-# Contoso University - .NET Framework 4.8
+# Contoso University - ASP.NET Core MVC on .NET 10
 
-This project is a ASP.NET MVC 5 targeting .NET Framework 4.8.
+This project is an ASP.NET Core MVC application targeting .NET 10 (LTS). It was migrated from
+ASP.NET MVC 5 on .NET Framework 4.8.
 
 ## Project Overview
 
 ### Framework
-- ASP.NET MVC 5 (.NET Framework 4.8)
+- ASP.NET Core MVC (.NET 10)
 
 ### Database Access: Entity Framework
-- Entity Framework Core 3.1.32
+- Entity Framework Core 10
 
 ### Project Structure
 ```
 ContosoUniversity/
-├── App_Start/              # Application startup configuration
 ├── Controllers/            # MVC Controllers
 ├── Data/                   # Entity Framework context and initializer
 ├── Models/                 # Data models and view models
 ├── Views/                  # Razor views
-├── Content/                # CSS and other content
-├── Scripts/                # JavaScript files
-├── Properties/             # Assembly properties
-├── Global.asax             # Application global events
-├── Web.config              # Configuration file
-└── packages.config         # NuGet packages
+├── wwwroot/                # Static assets (css, js, uploads)
+├── Program.cs              # Application startup / hosting configuration
+└── appsettings.json        # Configuration file
 ```
 
 ## Database Configuration
 
-The application uses SQL Server LocalDB with the following connection string in `Web.config`:
-```xml
-  <connectionStrings>
-    <add name="DefaultConnection" connectionString="Data Source=(LocalDb)\MSSQLLocalDB;Initial Catalog=ContosoUniversityNoAuthEFCore;Integrated Security=True;MultipleActiveResultSets=True" />
-  </connectionStrings>
+The application uses SQL Server LocalDB with the following connection string in `appsettings.json`:
+```json
+  "ConnectionStrings": {
+    "DefaultConnection": "Data Source=(LocalDb)\\MSSQLLocalDB;Initial Catalog=ContosoUniversityNoAuthEFCore;Integrated Security=True;MultipleActiveResultSets=True"
+  }
 ```
 
 ## Running the Application
 
 1. **Prerequisites**:
-   - Visual Studio 2019 or later
-   - IIS Express
-   - SQL Server LocalDB
-   - Microsoft Message Queue (MSMQ) Server enabled
+   - .NET 10 SDK
+   - SQL Server LocalDB (Windows) or another SQL Server instance (update the connection string
+     in `appsettings.json` for non-Windows environments, since LocalDB is Windows-only)
 
 2. **Setup**:
-   - Open the project in Visual Studio
-   - Restore NuGet packages
-   - Build the solution
-   - Run using IIS Express
+   - Restore packages: `dotnet restore`
+   - Build the solution: `dotnet build`
+   - Run: `dotnet run`
 
 ## Features
 
@@ -63,3 +58,10 @@ The application uses Entity Framework Core Code First with a database initialize
 - Creates the database if it doesn't exist
 - Seeds sample data including students, instructors, courses, and departments
 - Handles model changes by recreating the database
+
+## Notification System
+
+> MSMQ (`System.Messaging`) is Windows-only and has no .NET (Core/5+) equivalent, so
+> `Services/NotificationService.cs` now uses an in-memory, in-process queue stub instead of a
+> real MSMQ queue. See the comments in that file and `NOTIFICATION_SYSTEM_README.md` for details
+> and for recommended production alternatives (e.g. Azure Service Bus).
