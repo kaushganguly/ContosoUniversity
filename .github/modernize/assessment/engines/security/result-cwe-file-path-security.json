@@ -1,0 +1,85 @@
+{
+  "timestamp": "2026-11-20T05:58:27.9558381Z",
+  "analysis_method": "LLM",
+  "input_name": "CWE - File & Path Security",
+  "execution_time_seconds": 0,
+  "status": "success",
+  "result": {
+    "confidence": "high",
+    "values": [
+      {
+        "storyPoint": 8,
+        "category": "File & Path Security",
+        "id": "CWE-22",
+        "evidence": {
+          "explanation": "CoursesController.Edit accepts TeachingMaterialImagePath in the bound POST model (line 130). When an image is uploaded, the old path is passed to Server.MapPath and then System.IO.File.Delete without validating that the resolved path remains under the teaching-material upload directory (lines 171-175). A crafted relative path can make the update delete a file outside the intended upload directory.",
+          "files": [
+            "Controllers/CoursesController.cs"
+          ]
+        },
+        "description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+        "status": "FOUND",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+        "severity": "optional"
+      },
+      {
+        "storyPoint": 5,
+        "category": "File & Path Security",
+        "id": "CWE-23",
+        "evidence": {
+          "explanation": "CoursesController.Edit accepts the posted TeachingMaterialImagePath value (line 130), maps it with Server.MapPath, and deletes the resulting path (lines 171-175) without validating or canonicalizing it against the uploads directory. Relative traversal segments can therefore target files outside that directory.",
+          "files": [
+            "Controllers/CoursesController.cs"
+          ]
+        },
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+        "status": "FOUND",
+        "name": "Relative Path Traversal",
+        "severity": "optional"
+      },
+      {
+        "storyPoint": 5,
+        "category": "File & Path Security",
+        "id": "CWE-36",
+        "evidence": {
+          "explanation": "",
+          "files": []
+        },
+        "description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize absolute path sequences such as /abs/path that can resolve to a location that is outside of that directory.",
+        "status": "NOT_FOUND",
+        "name": "Absolute Path Traversal",
+        "severity": "optional"
+      },
+      {
+        "storyPoint": 8,
+        "category": "File & Path Security",
+        "id": "CWE-434",
+        "evidence": {
+          "explanation": "",
+          "files": []
+        },
+        "description": "The product allows the upload or transfer of dangerous file types that are automatically processed within its environment.",
+        "status": "NOT_FOUND",
+        "name": "Unrestricted Upload of File with Dangerous Type",
+        "severity": "mandatory"
+      },
+      {
+        "storyPoint": 5,
+        "category": "File & Path Security",
+        "id": "CWE-611",
+        "evidence": {
+          "explanation": "",
+          "files": []
+        },
+        "description": "The product processes an XML document that can contain XML entities with URIs that resolve to documents outside of the intended sphere of control, causing the product to embed incorrect documents into its output.",
+        "status": "NOT_FOUND",
+        "name": "Improper Restriction of XML External Entity Reference",
+        "severity": "optional"
+      }
+    ],
+    "evidence": [
+      "Reviewed application source for user-controlled file paths, uploads, and XML parsing."
+    ],
+    "finding": "Assessed 5 CWE rules in File & Path Security: 2 FOUND, 3 NOT_FOUND"
+  }
+}
