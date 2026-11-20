@@ -22,20 +22,12 @@
 
 ## CVE Findings (Dependency Vulnerabilities)
 
-### CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass 
+### CVE-2024-0056: Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass
 - **Severity:** mandatory
 - **Story Points:** 1
 - **Files:** packages.config:14
 
-[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass 
-
-Severity: HIGH
-
-Affected dependencies:
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range < 2.1.7; first patched )
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 3.0.0, < 3.1.5; first patched )
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 4.0.0, < 4.0.5; first patched )
-  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 5.0.0, < 5.1.3; first patched )
+[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient SQL Data Provider Security Feature Bypass. Severity: HIGH. Microsoft.Data.SqlClient 2.1.4 is affected by the vulnerable version range < 2.1.7 (declared at packages.config:14). Recommended fix: upgrade to Microsoft.Data.SqlClient 2.1.7 or later.
 
 ## CWE Findings (Code-Level Vulnerabilities)
 
