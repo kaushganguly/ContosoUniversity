@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for ContosoUniversity.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-net10",
+      "description": "Upgrade ContosoUniversity from .NET Framework 4.8 and ASP.NET MVC 5 to .NET 10 and ASP.NET Core.",
+      "reason": "The current framework is end-of-life and is not supported on the approved Azure runtime.",
+      "requirements": "Upgrade the application to .NET 10 and ASP.NET Core, including conversion from the legacy project format as needed. Preserve the existing student, course, instructor, department, and notification behavior. Remove dependencies on .NET Framework and System.Web. Apply the repository's .NET style requirements, including an .editorconfig, descriptive names, async patterns without sync-over-async or blocking sleeps, four-space indentation, LF line endings, a 120-character soft line limit, and no swallowed catch-all exceptions.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-localdb-to-azure-sql",
+      "description": "Move the application's SQL Server LocalDB data access to Azure SQL Database.",
+      "reason": "LocalDB is not available as a deployed Azure runtime.",
+      "requirements": "Replace SQL Server LocalDB with Azure SQL Database (General Purpose; Serverless General Purpose is allowed outside production). Preserve the current Entity Framework data behavior, do not introduce SELECT *, and validate data migration and rollback before cutover. Authenticate with managed identity and Azure RBAC; do not use SQL passwords or embedded connection-string credentials. Use a private endpoint for the database.",
+      "dependencies": [
+        "001-upgrade-dotnet-net10"
+      ],
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-servicebus",
+      "description": "Move notification messaging from MSMQ to an Azure Service Bus queue.",
+      "reason": "MSMQ and System.Messaging are Windows-only and unavailable on the approved runtime.",
+      "requirements": "Replace MSMQ and System.Messaging notification operations with an Azure Service Bus queue. Preserve notification delivery behavior, use the Standard or Premium tier, and authenticate with managed identity and Azure RBAC. Handle failures without swallowing catch-all exceptions or logging secrets or personal data. Do not use shared access keys or connection strings containing secrets.",
+      "dependencies": [
+        "002-transform-localdb-to-azure-sql"
+      ],
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-local-uploads-to-azure-blob",
+      "description": "Move teaching material image storage from the local file system to Azure Blob Storage.",
+      "reason": "App Service local files are not an appropriate durable store for uploaded application content.",
+      "requirements": "Replace the local /Uploads/TeachingMaterials/ file storage and MVC file-path operations with Azure Blob Storage. Keep containers private and use managed identity and Azure RBAC. Use a StorageV2 account, Standard_LRS outside production, and Standard_ZRS or Standard_GRS in production. Preserve upload, replacement, retrieval, and deletion behavior without relying on HttpPostedFileBase or Server.MapPath.",
+      "dependencies": [
+        "003-transform-msmq-to-servicebus"
+      ],
+      "skills": [
+        {
+          "name": "migration-azure-storage-blob",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-web-config-to-azure-configuration",
+      "description": "Move application settings and secrets from Web.config to Azure-managed configuration services.",
+      "reason": "The application currently depends on Web.config, while the approved Azure target separates application settings from secrets.",
+      "requirements": "Move non-secret application settings to Azure App Configuration Standard and secrets to Azure Key Vault Standard. Access Azure services through system-assigned managed identity and Azure RBAC; do not use Key Vault access policies or shared keys. Do not put secrets in source, configuration files, or environment variables, and do not use embedded-key connection strings.",
+      "dependencies": [
+        "004-transform-local-uploads-to-azure-blob"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan project dependencies for known vulnerabilities and remediate identified CVEs.",
+      "reason": "Dependency vulnerabilities must be addressed before production deployment.",
+      "requirements": "Scan all project dependencies and upgrade vulnerable dependencies to the minimum patched versions. If remediation requires a major-version upgrade, document the affected dependency, current and upgraded versions, and breaking-change risk. Verify that the application builds and tests pass, and leave no High or Critical dependency findings before production.",
+      "dependencies": [
+        "005-transform-web-config-to-azure-configuration"
+      ],
+      "skills": [
+        {
+          "name": "validate-cves-and-fix",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "deployment",
+      "id": "007-deployment-app-service-linux",
+      "description": "Provision and deploy ContosoUniversity to Azure App Service on Linux.",
+      "reason": "The requested Azure migration requires a supported cloud-hosted production target.",
+      "requirements": "Provision required Azure resources using Bicep in eastus, eastus2, or westus2, within a 90-day execution wave and an isolated resource group. Right-size resources and use consumption options where appropriate. Use platform-managed encryption at rest by default and customer-managed keys for confidential data. Use an App Service plan of Standard S1 or Premium v3 (P0v3 or larger) to support deployment slots, Azure SQL Database General Purpose, Service Bus Standard or Premium, StorageV2 (Standard_LRS outside production; Standard_ZRS or Standard_GRS in production), App Configuration Standard, Key Vault Standard, and Log Analytics PerGB2018. Classify student personal data as confidential and apply Key Vault customer-managed keys, audit logging, and restricted access. Configure private endpoints for supported data-plane services, system-assigned managed identity with least-privilege Azure RBAC, TLS 1.2 or higher, network security groups on each subnet, and diagnostic settings for all data-plane operations to Log Analytics with 90-day online and one-year archived retention. Do not replicate data across regions. Apply the {env}-{app}-{service}-{resourcetype} naming convention and environment, owner, cost-center, workload, and migration-wave tags. Route inbound traffic through Azure Front Door with WAF and the CIS Azure Foundations Benchmark; use a deployment slot, blue-green deployment, or canary release for zero-downtime production cutover, with a rollback plan. Include /health and /ready endpoints, OpenTelemetry logs, metrics, and traces with Azure Monitor, graceful shutdown, and retry with exponential backoff and jitter for external calls. Use staging deployment, smoke tests, production approval, code analysis, dependency scanning, and 80% minimum code coverage before production. Disable FTP and basic authentication; do not use Track 1 Microsoft.Azure.* packages or production self-signed certificates. Do not use public workload IPs, portal-only resources, or embedded credentials; do not log secrets or personal data.",
+      "dependencies": [
+        "006-security-cve-remediation"
+      ],
+      "skills": [
+        {
+          "name": "deploy-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Provision new Azure resources using Bicep.",
+      "deploymentTool": "bicep"
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan-universe",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-11-20T06:06:35.005Z",
+    "version": "1.0"
+  }
+}
