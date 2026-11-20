@@ -1,0 +1,101 @@
+{
+  "GeneratedAt": "2026-11-20T10:38:21.4079848Z",
+  "ProjectPath": ".",
+  "Summary": {
+    "TotalFindings": 6,
+    "CveCount": 1,
+    "CweCount": 5,
+    "BySeverity": {
+      "mandatory": 2,
+      "optional": 4,
+      "potential": 0
+    },
+    "ByCategory": {
+      "Credentials & Secrets": 1,
+      "CVE": 1,
+      "File & Path Security": 2,
+      "Injection Attacks": 2
+    },
+    "TotalRulesAssessed": 59,
+    "RulesPassed": 54
+  },
+  "CveFindings": [
+    {
+      "Id": "CVE-2024-0056",
+      "Name": "Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass ",
+      "Category": "CVE",
+      "Severity": "mandatory",
+      "StoryPoint": 1,
+      "Description": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range < 2.1.7; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 3.0.0, < 3.1.5; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 4.0.0, < 4.0.5; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 5.0.0, < 5.1.3; first patched )",
+      "Files": [
+        "packages.config:14"
+      ],
+      "Explanation": "[CVE-2024-0056](https://github.com/advisories/GHSA-98g6-xh36-x2p7): Microsoft.Data.SqlClient and System.Data.SqlClient vulnerable to SQL Data Provider Security Feature Bypass \n\nSeverity: HIGH\n\nAffected dependencies:\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range < 2.1.7; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 3.0.0, < 3.1.5; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 4.0.0, < 4.0.5; first patched )\n  - Microsoft.Data.SqlClient:2.1.4 (declared at packages.config:14; vulnerable range >= 5.0.0, < 5.1.3; first patched )"
+    }
+  ],
+  "CweFindings": [
+    {
+      "Id": "CWE-732",
+      "Name": "Incorrect Permission Assignment for Critical Resource",
+      "Category": "Credentials & Secrets",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product specifies permissions for a security-critical resource in a way that allows that resource to be read or modified by unintended actors.",
+      "Files": [
+        "Services/NotificationService.cs:23"
+      ],
+      "Explanation": "NotificationService sets the newly created MSMQ queue permission for the broad Everyone principal to MessageQueueAccessRights.FullControl. This permits unintended local actors to read, send, delete, or change permissions on a security-sensitive notification queue."
+    },
+    {
+      "Id": "CWE-22",
+      "Name": "Improper Limitation of a Pathname to a Restricted Directory (Path Traversal)",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 8,
+      "Description": "The product uses external input to construct a pathname that is intended to identify a file or directory that is located underneath a restricted parent directory, but the product does not properly neutralize special elements within the pathname that can cause the pathname to resolve to a location that is outside of the restricted directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:155-175"
+      ],
+      "Explanation": "CoursesController.Edit accepts TeachingMaterialImagePath through model binding. When a replacement upload is present, the action passes that externally supplied path to Server.MapPath and deletes the resolved file without checking that the resolved path remains under Uploads/TeachingMaterials. A crafted relative traversal path can therefore target files outside the intended upload directory."
+    },
+    {
+      "Id": "CWE-23",
+      "Name": "Relative Path Traversal",
+      "Category": "File & Path Security",
+      "Severity": "optional",
+      "StoryPoint": 5,
+      "Description": "The product uses external input to construct a pathname that should be within a restricted directory, but it does not properly neutralize sequences such as .. that can resolve to a location that is outside of that directory.",
+      "Files": [
+        "Controllers/CoursesController.cs:155-175"
+      ],
+      "Explanation": "CoursesController.Edit binds TeachingMaterialImagePath from the request and later calls Server.MapPath(course.TeachingMaterialImagePath) before deleting the file. The path is not normalized and checked against the upload root, so relative sequences such as ../ can escape the intended directory."
+    },
+    {
+      "Id": "CWE-79",
+      "Name": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+      "Category": "Injection Attacks",
+      "Severity": "optional",
+      "StoryPoint": 8,
+      "Description": "The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+      "Files": [
+        "Scripts/notifications.js:80-84",
+        "Controllers/StudentsController.cs:113-116",
+        "Services/NotificationService.cs:40-45"
+      ],
+      "Explanation": "showNotification inserts notification.Operation, notification.EntityType, notification.Message, and notification.CreatedBy into notificationEl.innerHTML without HTML encoding. Student names are request-bound and included in the persisted queue message, so stored user input can execute in the browser of users viewing notifications."
+    },
+    {
+      "Id": "CWE-502",
+      "Name": "Deserialization of Untrusted Data",
+      "Category": "Injection Attacks",
+      "Severity": "mandatory",
+      "StoryPoint": 13,
+      "Description": "The product deserializes untrusted data without sufficiently ensuring that the resulting data will be valid.",
+      "Files": [
+        "Services/NotificationService.cs:20-24",
+        "Services/NotificationService.cs:68-76"
+      ],
+      "Explanation": "NotificationService grants Everyone FullControl on a newly created MSMQ queue and later deserializes message bodies using JsonConvert.DeserializeObject<Notification> without validating the resulting object. A local queue writer can supply untrusted JSON consumed by the application."
+    }
+  ]
+}
