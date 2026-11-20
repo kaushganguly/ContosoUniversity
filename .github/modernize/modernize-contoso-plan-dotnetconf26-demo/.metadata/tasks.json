@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks template for the ContosoUniversity .NET 10 and Azure modernization plan.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade ContosoUniversity from ASP.NET MVC 5 and .NET Framework 4.8 to ASP.NET Core on .NET 10.",
+      "reason": "The current framework and web stack are outside the approved modernization target.",
+      "requirements": "Convert the application to ASP.NET Core on net10.0, including the MVC application behavior needed to replace System.Web. Use an SDK-style project, add or maintain an .editorconfig, and retain existing user-facing behavior. Remove framework-specific dependencies and ensure the result is suitable for Azure App Service on Linux. Verify no Microsoft.Azure.* Track 1 packages remain, replacing them with Azure.* Track 2 packages if present. Build and run tests after each code change. Follow the policy style: descriptive names, four-space indentation, LF line endings, and a 120-character soft line limit; use async/non-blocking patterns, IHttpClientFactory instead of new HttpClient, and Task.Delay instead of Thread.Sleep in async paths. Avoid sync-over-async, catch-all exception swallowing, and logging secrets or personal data.",
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setup-baseline",
+      "description": "Capture a frozen verification baseline before the application is changed.",
+      "reason": "A source snapshot and test specification are needed to compare behavior after modernization.",
+      "requirements": "Snapshot the application's source at the repository root (`.`) before migration. Freeze baseline test cases, test data, and the real/mock decision for external dependencies; use mocked Azure dependencies for the initial verification plan. Target the policy minimum of 80% code coverage."
+    },
+    {
+      "type": "transform",
+      "id": "003-migrate-localdb-to-azure-sql",
+      "description": "Move ContosoUniversity relational data from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is not an available Azure runtime and is prohibited as a deployed database.",
+      "requirements": "Replace the LocalDB data store with Azure SQL Database using an approved General Purpose tier, not Basic or a DTU tier. Treat student personal data as confidential: use Key Vault-backed customer-managed encryption keys, audit logging, and restricted access. Preserve the existing schema and application data with a validated migration and rollback plan that avoids data loss; do not introduce SELECT *. Authenticate with system-assigned managed identity and Azure RBAC; do not use SQL passwords or embedded connection-string credentials. Use a private endpoint, approved-region residency without cross-region replication, and diagnostic logging.",
+      "skills": [
+        {
+          "name": "migrate-localdb-to-azure-sql",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ]
+    },
+    {
+      "type": "transform",
+      "id": "004-migrate-msmq-to-service-bus",
+      "description": "Move ContosoUniversity notifications from MSMQ to an Azure Service Bus queue.",
+      "reason": "MSMQ and System.Messaging are Windows-only and prohibited on the approved runtime.",
+      "requirements": "Replace MSMQ notification send and receive behavior with an Azure Service Bus queue on the Standard or Premium tier. Preserve notification payload and business behavior and provide a reversible rollout/rollback until the new queue is validated. Use system-assigned managed identity and Azure RBAC, and implement retry with exponential backoff and jitter for external calls. Do not retain System.Messaging or use SharedAccessKey credentials. Use a private endpoint in an approved region and diagnostic logging.",
+      "skills": [
+        {
+          "name": "migrate-msmq-to-azure-service-bus",
+          "location": "project"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "003-migrate-localdb-to-azure-sql"
+      ]
+    },
+    {
+      "type": "transform",
+      "id": "005-migrate-uploads-to-blob-storage",
+      "description": "Move teaching-material uploads from local disk to Azure Blob Storage.",
+      "reason": "Local file-system storage is not a suitable persistent Azure application store.",
+      "requirements": "Replace local disk upload, update, and delete operations with Azure Blob Storage using a StorageV2 account. Keep containers private; use Standard_LRS outside production or Standard_ZRS/Standard_GRS in production, managed identity and Azure RBAC, and no storage AccountKey. Use a private endpoint in an approved region and diagnostic logging. Preserve the application's teaching-material image behavior, migrate existing files without loss, and retain a reversible cutover until validation succeeds.",
+      "skills": [
+        {
+          "name": "migration-azure-storage-blob",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "004-migrate-msmq-to-service-bus"
+      ]
+    },
+    {
+      "type": "transform",
+      "id": "006-migrate-configuration-to-azure",
+      "description": "Move application configuration from Web.config to Azure configuration services.",
+      "reason": "The application currently relies on legacy configuration and must keep secrets out of source and deployment settings.",
+      "requirements": "Move non-secret application settings to Azure App Configuration Standard and store secrets in Azure Key Vault Standard. Access Azure services with system-assigned managed identity and RBAC, granting only required Secrets User/Crypto User roles; do not commit secrets, place secrets in configuration files or environment variables, or use Key Vault access policies. Preserve the application's configuration behavior. Use approved regions, private endpoints, and diagnostic logging.",
+      "skills": [
+        {
+          "name": "migration-local-appsettings-azure-app-configuration",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "005-migrate-uploads-to-blob-storage"
+      ]
+    },
+    {
+      "type": "integrationTest",
+      "id": "007-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verify the upgraded application and migrated service behavior before deployment.",
+      "requirements": "Run the frozen baseline and verify the Azure SQL, Service Bus queue, Blob Storage, and configuration migration behavior using the baseline's mocked-dependency strategy unless a test environment is supplied. Include coverage reporting with a minimum 80% code coverage target and verify that no new query uses SELECT *.",
+      "dependencies": [
+        "002-setup-baseline",
+        "001-upgrade-dotnet-10",
+        "003-migrate-localdb-to-azure-sql",
+        "004-migrate-msmq-to-service-bus",
+        "005-migrate-uploads-to-blob-storage",
+        "006-migrate-configuration-to-azure"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "008-security-cve-remediation",
+      "description": "Scan and remediate dependency vulnerabilities before Azure deployment.",
+      "reason": "The policy requires dependency vulnerability scanning and no High or Critical findings before production.",
+      "requirements": "Scan all application dependencies for known CVEs after the .NET upgrade and service transformations. Apply WAF and CIS Azure Foundations Benchmark baselines, preserve any regulatory posture explicitly identified by the repository, and do not invent a regulatory regime. Upgrade vulnerable dependencies to patched versions, document breaking-change risks for required major upgrades, and verify the build and tests after remediation. No High or Critical dependency findings may remain before production deployment.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "dependencies": [
+        "007-integrationTest"
+      ]
+    },
+    {
+      "type": "deployment",
+      "id": "009-deploy-to-app-service-linux",
+      "description": "Deploy ContosoUniversity to Azure App Service on Linux.",
+      "reason": "The approved target for an ASP.NET Core web application upgraded from ASP.NET MVC on .NET Framework 4.8 is App Service on Linux.",
+      "requirements": "Deploy the .NET 10 application to an approved Azure region (`eastus`, `eastus2`, or `westus2`) with a Standard S1 or Premium v3 App Service plan. Generate and use Bicep for required Azure resources; use names in `{env}-{app}-{service}-{resourcetype}` format, resource-group isolation, right-sized SKUs, and the required `environment`, `owner`, `cost-center`, `workload`, and `migration-wave` tags (environment values: dev, stg, prod). Include system-assigned managed identity, Azure RBAC and Entra ID (no Basic authentication), HTTPS with TLS 1.2 or higher, FTP disabled, no self-signed production certificates, private endpoints for data services, NSGs on subnets, and diagnostic settings on all data-plane operations to a central PerGB2018 Log Analytics workspace with 90-day online retention and one-year archive. Route production ingress through an approved gateway rather than a public workload IP; do not enable cross-region replication. Configure `/health` and `/ready`, OpenTelemetry with Azure Monitor, graceful shutdown, and retry with exponential backoff and jitter for external calls. Use a deployment slot or equivalent zero-downtime production cutover with build, unit-test, code-analysis, dependency-scan, staging-deployment, smoke-test, and production-approval gates. Do not provision or deploy until subscription, resource-group, and region details are confirmed.",
+      "skills": [
+        {
+          "name": "deploy-to-azure-app-service-linux",
+          "location": "project"
+        }
+      ],
+      "targetAzureService": "appservice",
+      "resourceStatus": "New resources are described by Bicep; provision only after environment details are confirmed.",
+      "deploymentTool": "bicep",
+      "dependencies": [
+        "008-security-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan-dotnetconf26-demo",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-11-20T10:48:00Z",
+    "version": "1.0"
+  }
+}
