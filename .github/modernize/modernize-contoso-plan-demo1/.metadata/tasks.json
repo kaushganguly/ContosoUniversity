@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Ordered modernization tasks for Contoso University.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet",
+      "description": "Upgrade .NET to version 10 and refactor ASP.NET MVC 5 to ASP.NET Core.",
+      "reason": "The existing .NET Framework and System.Web runtime cannot run on the approved target.",
+      "requirements": "Convert the project to SDK style and net10.0; replace ASP.NET MVC 5, System.Web, HttpPostedFileBase and Server.MapPath with supported ASP.NET Core equivalents. Preserve routes, Razor views, validation, antiforgery, student, course, instructor, department, enrollment and notification workflows. Replace Windows-specific user authentication with Microsoft Entra ID while preserving authorized access; confirm the user and role mapping before cutover. Use the built-in DI container and IHttpClientFactory where applicable. Provide /health and /ready, graceful cancellation on shutdown, asynchronous non-blocking operations and exponential backoff with jitter for transient external calls. Add or update .editorconfig for descriptive names, four-space indentation, LF and a 120-character soft limit; avoid sync-over-async, Thread.Sleep in async paths, swallowed catch-all exceptions and SELECT *. Build and run unit and integration tests after each code change.",
+      "dependencies": [],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-localdb-to-azure-sql",
+      "description": "Migrate application data from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is not a supported deployed Azure runtime.",
+      "requirements": "Migrate the EF Core model, application queries, schema and existing data to Azure SQL Database using managed identity and Azure RBAC, not SQL passwords or key-bearing connection strings. Replace startup EnsureCreated and destructive initialization with controlled schema migrations. Validate data counts and integrity; prepare and rehearse a no-data-loss rollback and cutover plan. Use private endpoints in production and General Purpose serverless or provisioned for non-production and General Purpose provisioned for production; do not use Basic or DTU tiers. Apply retry with exponential backoff and jitter for transient database operations without duplicating writes.",
+      "skills": [{ "name": "migrate-localdb-to-azure-sql", "location": "project" }],
+      "dependencies": ["001-upgrade-dotnet"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-service-bus",
+      "description": "Migrate MSMQ notifications to an Azure Service Bus queue.",
+      "reason": "MSMQ and System.Messaging are Windows-only and prohibited on the target runtime.",
+      "requirements": "Replace MSMQ and System.Messaging with a Service Bus queue while preserving notification payloads and producer/consumer behavior. Inventory consumers and existing backlog, and agree on a validated drain or transfer and rollback approach before cutover. Use system-assigned managed identity with least-privilege Azure RBAC, no SharedAccessKey, private endpoints in production, Standard or Premium tiers, and retry with exponential backoff and jitter; handle duplicate deliveries and dead-letter messages safely.",
+      "skills": [{ "name": "migrate-msmq-to-azure-service-bus", "location": "project" }],
+      "dependencies": ["002-transform-localdb-to-azure-sql"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-uploads-to-blob",
+      "description": "Move teaching-material image storage from local disk to Azure Blob Storage.",
+      "reason": "App Service local files are not durable shared storage for uploaded materials.",
+      "requirements": "Preserve image upload, display, replacement and deletion, including existing validation, and migrate existing uploaded images and references with integrity checks and rollback. Use private blobs and authorized access, system-assigned managed identity and Azure RBAC; disable public container access and storage shared keys. Use private endpoints in production, StorageV2 Standard_LRS for non-production and Standard_ZRS or Standard_GRS for production, and retry transient calls with exponential backoff and jitter.",
+      "skills": [{ "name": "migration-azure-storage-blob", "location": "builtin" }],
+      "dependencies": ["003-transform-msmq-to-service-bus"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-configuration",
+      "description": "Externalize application settings and secrets for Azure.",
+      "reason": "The existing Web.config and local configuration are unsuitable for managed cloud deployment.",
+      "requirements": "Move non-secret settings to Azure App Configuration and secrets to Azure Key Vault, retaining equivalent configuration behavior. Use DefaultAzureCredential and system-assigned managed identity with least-privilege Azure RBAC, Key Vault RBAC rather than access policies, and production private endpoints. Do not commit credentials or put secrets in config files or environment variables. Use Standard App Configuration and Standard Key Vault; use Key Vault Premium only when HSM keys are required. Apply exponential backoff and jitter to transient service calls.",
+      "skills": [
+        { "name": "migration-local-appsettings-azure-app-configuration", "location": "builtin" },
+        { "name": "migration-azure-keyvault-secret", "location": "builtin" }
+      ],
+      "dependencies": ["004-transform-uploads-to-blob"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "006-transform-observability",
+      "description": "Add cloud observability for the modernized application.",
+      "reason": "The current debug logging does not provide production monitoring or auditability.",
+      "requirements": "Emit structured logs, metrics and distributed traces with OpenTelemetry to Azure Monitor and a central Log Analytics workspace; enable diagnostic settings for data-plane operations. Retain audit logs online for 90 days and archive for one year. Never log secrets or personal data. Use the PerGB2018 Log Analytics pricing tier and exponential backoff with jitter for transient service calls.",
+      "skills": [{ "name": "migration-opentelemetry-azure", "location": "builtin" }],
+      "dependencies": ["005-transform-configuration"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "security",
+      "id": "007-security",
+      "description": "Scan and remediate dependency vulnerabilities and verify security controls.",
+      "reason": "The modernization must meet the rulebook security and compliance gates before production.",
+      "requirements": "Scan all dependencies with Dependabot or equivalent and upgrade vulnerable dependencies to at least a patched version; document major-version changes and breaking risks. No High or Critical dependency findings may remain before production. Verify builds and unit and integration tests after changes, at least 80% code coverage, code analysis and the WAF and CIS Azure Foundations baseline. Classify data; use platform-managed encryption by default and Key Vault CMK, audit logging and restricted access for confidential data. Preserve any declared PCI-DSS, HIPAA or APRA CPS 234 controls without adding unrelated regimes. Require Entra ID authentication, Defender for Cloud, trusted production certificates and TLS 1.2 or higher. Prohibit basic authentication, embedded passwords or keys, legacy Azure Track 1 SDKs and secrets or personal data in logs. Service principal secrets are permitted only for CI/CD with 90-day rotation.",
+      "dependencies": ["006-transform-observability"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "deployment",
+      "id": "008-deploy-app-service-linux",
+      "description": "Deploy the modernized application to Azure App Service on Linux.",
+      "reason": "The rulebook selects Linux App Service for the existing non-containerized MVC application.",
+      "requirements": "Use non-containerized App Service on Linux and Bicep for all resources, validating templates before deployment; no portal-only resources. Select australiaeast or australiasoutheast, with no cross-region replication without approved override. Isolate waves in resource groups, target 90 days per wave, prefer reversible steps and obtain sign-off before irreversible changes; name resources {env}-{app}-{service}-{resourcetype} and tag each with environment, owner, cost-center, workload and migration-wave. Use App Service Standard S1 in non-production and Premium v3 P0v3 or larger in production. Configure system-assigned managed identity, least-privilege RBAC, TLS 1.2+, HTTPS, disable FTP/FTPS, use NSGs on every subnet and no public workload IPs; route via App Gateway, Front Door or APIM and use production private endpoints for SQL, Storage, Key Vault and Service Bus. Deploy to a staging slot, run smoke tests, then use an approval-gated slot swap for zero-downtime production cutover with a tested rollback. Pipeline gates must include build, unit and integration tests, code analysis, dependency scanning, at least 80% coverage, staging deployment, smoke tests and production approval. Container image scanning is not applicable to this non-containerized target.",
+      "targetAzureService": "appservice",
+      "resourceStatus": "Confirm existing resources; otherwise provision new resources.",
+      "deploymentTool": "bicep",
+      "skills": [{ "name": "deploy-to-azure-app-service-linux", "location": "project" }],
+      "dependencies": ["007-security"]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan-demo1",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-12-01T01:20:56Z",
+    "version": "1.0"
+  }
+}
