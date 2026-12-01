@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Planned modernization tasks for Contoso University; no task has been executed.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet",
+      "description": "Upgrade Contoso University from ASP.NET MVC 5 on .NET Framework 4.8 to ASP.NET Core on .NET 10.",
+      "reason": "The existing framework, System.Web and Windows-only hosting are incompatible with the approved runtime and Linux hosting target.",
+      "requirements": "Convert the project to SDK style and net10.0; migrate startup, controllers, Razor views, routing, filters, bundling and configuration away from ASP.NET MVC 5 and System.Web, including HttpPostedFileBase and Server.MapPath. Upgrade EF Core and dependencies compatibly. Preserve student, course, instructor, department, statistics and notification behavior and existing authorization boundaries; resolve IIS Windows authentication and role mapping with the owner using Entra ID. Provide /health and /ready, graceful cancellation on SIGTERM, and retry external calls with exponential backoff and jitter where safe. Use built-in dependency injection and IHttpClientFactory, async/non-blocking code, Task.Delay rather than Thread.Sleep in async paths, no sync-over-async, and no swallowed catch-all exceptions. Avoid SELECT *, add .editorconfig if absent, use descriptive names, four-space indentation, LF endings and a 120-character soft limit. Build and run unit and integration tests after each code change, covering impacted behavior.",
+      "dependencies": [],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-localdb-to-azure-sql",
+      "description": "Migrate the application database from SQL Server LocalDB to Azure SQL Database.",
+      "reason": "LocalDB is not an approved deployed Azure runtime.",
+      "requirements": "Preserve schema, relationships, and existing records; create and rehearse a validated data migration, reconciliation, backup and rollback plan before cutover. Prevent startup seeding or schema initialization from overwriting production data. Use system-assigned Managed Identity, DefaultAzureCredential and least-privilege Azure RBAC/SQL authorization without SQL passwords or embedded credentials; use TLS 1.2 or higher, production private endpoints, and retries with exponential backoff and jitter. Test impacted database behavior and data integrity; build and run unit and integration tests after each code change.",
+      "skills": [{ "name": "migrate-localdb-to-azure-sql", "location": "project" }],
+      "dependencies": ["001-upgrade-dotnet"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-msmq-to-service-bus",
+      "description": "Migrate MSMQ notifications to an Azure Service Bus queue.",
+      "reason": "MSMQ and System.Messaging are Windows-only and prohibited in the target.",
+      "requirements": "Replace MSMQ and System.Messaging with an Azure Service Bus queue while preserving notification payloads and send/receive behavior. Plan and validate migration or draining of pending messages without loss or unintended duplication, including rollback; handle retries, settlement and dead-letter cases. Use system-assigned Managed Identity and least-privilege Azure RBAC with no SharedAccessKey, TLS 1.2 or higher, production private endpoints, and exponential backoff with jitter. Test impacted notification behavior; build and run unit and integration tests after each code change.",
+      "skills": [{ "name": "migrate-msmq-to-azure-service-bus", "location": "project" }],
+      "dependencies": ["002-transform-localdb-to-azure-sql"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-uploads-to-blob",
+      "description": "Migrate teaching-material uploads from local disk to Azure Blob Storage.",
+      "reason": "Local application disk is not a durable shared store for the Azure deployment.",
+      "requirements": "Preserve authorized upload, display, replacement and deletion behavior, existing image validation and existing data references. Migrate and reconcile existing files, validate restores and rehearse rollback without data loss. Use system-assigned Managed Identity and least-privilege Azure RBAC, disable shared-key access and public container access, require TLS 1.2 or higher and production private endpoints, and retry external calls with exponential backoff and jitter. Test impacted upload behavior; build and run unit and integration tests after each code change.",
+      "skills": [{ "name": "migration-azure-storage-blob", "location": "builtin" }],
+      "dependencies": ["003-transform-msmq-to-service-bus"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-configuration-identity-observability",
+      "description": "Modernize configuration, authentication and telemetry for Azure.",
+      "reason": "The application needs policy-compliant identity, configuration and observability in its target environment.",
+      "requirements": "Move non-secret settings from Web.config to Azure App Configuration and secrets to Key Vault; never commit credentials or put secrets in config files or environment variables. Use system-assigned Managed Identity, DefaultAzureCredential and least-privilege Azure RBAC for service-to-service access, including Key Vault RBAC, with access policies disabled. No basic authentication, passwords, embedded keys, legacy Microsoft.Azure.* Track 1 SDKs or logging of secrets or personal data; service principal secrets are allowed only for CI/CD with 90-day rotation. Use Entra ID for user authentication and preserve approved role and authorization mappings. Emit structured logs, metrics and distributed traces with OpenTelemetry and Azure Monitor to central Log Analytics; enable data-plane diagnostics, 90-day online retention and one-year archive. Apply TLS 1.2+, production private endpoints for secret services, graceful shutdown, and retry external calls with exponential backoff and jitter. Test impacted authentication, configuration and telemetry; build and run unit and integration tests after each code change.",
+      "skills": [
+        { "name": "migration-managed-identity", "location": "builtin" },
+        { "name": "migration-microsoft-entra-id", "location": "builtin" },
+        { "name": "migration-opentelemetry-azure", "location": "builtin" }
+      ],
+      "dependencies": ["004-transform-uploads-to-blob"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "security",
+      "id": "006-security-dependency-remediation",
+      "description": "Scan and remediate vulnerable dependencies and verify security controls.",
+      "reason": "The rulebook requires dependency scanning and no High or Critical findings before production.",
+      "requirements": "Scan all direct and transitive dependencies with Dependabot or equivalent and upgrade vulnerable dependencies to at least patched versions. Document any major-version upgrades and breaking-change risks; no High or Critical dependency findings before production. Verify WAF and CIS Azure Foundations controls, Defender for Cloud, TLS 1.2+, least privilege, secret handling, data classification and audit controls. Use platform-managed encryption keys by default and Key Vault CMK plus audit logging and restricted access for confidential data; preserve any declared PCI-DSS, HIPAA or APRA CPS 234 obligations without introducing unrelated regimes. Build and run unit and integration tests after each code change.",
+      "dependencies": ["005-transform-configuration-identity-observability"],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "type": "deployment",
+      "id": "007-deploy-app-service-linux",
+      "description": "Deploy the modernized application and backing services to Azure App Service on Linux.",
+      "reason": "The rulebook selects Linux App Service for this non-containerized ASP.NET MVC 5 workload.",
+      "requirements": "Deploy without a container image in a small independent wave targeting a 90-day execution cycle. Define all resources using Bicep, validate templates before deployment, and do not use portal-only provisioning. Select only australiaeast or australiasoutheast; no cross-region replication without approved override. Isolate the wave by resource group, name resources {env}-{app}-{service}-{resourcetype}, with env dev, stg or prod and CAF resource type abbreviations, and tag every resource environment, owner, cost-center, workload and migration-wave. Right-size nonproduction but enforce minimum SKUs: App Service Standard S1 nonproduction and Premium v3 P0v3 or larger production; Azure SQL General Purpose serverless allowed nonproduction and provisioned production; Service Bus Standard or Premium; StorageV2 Standard_LRS nonproduction and Standard_ZRS or Standard_GRS production (Premium_LRS for low latency); Key Vault Standard (Premium only for HSM); App Configuration Standard; Log Analytics PerGB2018. Do not select prohibited Free, Shared or Basic App Service, SQL Basic/DTU, Service Bus Basic, App Configuration Free for shared environments, or retired Log Analytics tiers. Use system-assigned Managed Identity and least-privilege Azure RBAC; configure Key Vault RBAC and disable access policies, disable storage shared keys and public Blob containers, prohibit passwords and shared keys, use HTTPS/TLS 1.2+, disable FTP/FTPS and production self-signed certificates. Provide production private endpoints for SQL, Storage, Key Vault and Service Bus, NSGs on every subnet, no public IPs on workloads, and ingress through App Gateway, Front Door or APIM. Configure Azure Monitor, central Log Analytics diagnostics for data-plane operations, 90-day online retention and one-year archive; apply WAF, CIS and Defender for Cloud. Use standard encryption at rest or Key Vault CMK for confidential data; preserve declared regulatory and audit requirements. Gate release on build, unit tests, code analysis, dependency scan with no High or Critical findings, at least 80% code coverage, staging deployment and smoke tests, then approval before production. Container scanning is not applicable to this non-containerized target. Smoke test a staging slot and use a deployment-slot swap or another zero-downtime mechanism; validate data and message migration, rehearse rollback and secure sign-off for irreversible changes before cutover.",
+      "skills": [{ "name": "deploy-to-azure-app-service-linux", "location": "project" }],
+      "targetAzureService": "appservice",
+      "resourceStatus": "Confirm existing resources; otherwise create policy-compliant resources.",
+      "deploymentTool": "bicep",
+      "dependencies": ["006-security-dependency-remediation"]
+    }
+  ],
+  "metadata": {
+    "planName": "modernize-contoso-plan-demo",
+    "projectName": "ContosoUniversity",
+    "language": "dotnet",
+    "createdAt": "2026-12-01T03:39:47Z",
+    "version": "1.0"
+  }
+}
